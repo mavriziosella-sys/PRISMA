@@ -333,6 +333,14 @@ label.field, div.field { display: flex; flex-direction: column; gap: 6px; }
 .probrow { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .probrow input { width: 22px; height: 22px; accent-color: var(--accent); }
 .probrow .t2 { white-space: normal; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 0.92rem; }
+.kv b { font-family: var(--font-display); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+details.ded { border-top: 1px solid var(--line); padding: 10px 0 2px; }
+details.ded summary { display: grid; grid-template-columns: 1fr auto; gap: 8px; font-weight: 700; cursor: pointer; list-style: none; }
+details.ded summary::-webkit-details-marker { display: none; }
+details.ded summary b { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+details.ded .need { font-size: 0.8rem; color: var(--muted); margin: 4px 0 6px; }
+details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font-size: 0.85rem; padding: 3px 0; }
 .lock { position: fixed; inset: 0; z-index: 100; background: linear-gradient(155deg, var(--hero-a), var(--hero-b) 60%, var(--hero-c)); color: #fff; display: flex; align-items: center; justify-content: center; padding: 24px; }
 .lock-in { width: min(340px, 100%); display: flex; flex-direction: column; gap: 14px; align-items: stretch; text-align: center; }
 .lock .brand { justify-content: center; font-size: 2rem; } .lock .brand .logo { width: 44px; height: 36px; }
@@ -544,6 +552,14 @@ label.field, div.field { display: flex; flex-direction: column; gap: 6px; }
     </div>
   </section>
 
+  <!-- anno -->
+  <section id="view-anno" class="view" hidden>
+    <div class="card" style="padding:8px">
+      <div class="row between"><button class="btn" id="anno-prev" type="button" aria-label="Anno precedente">‹</button><h2 id="anno-y" style="font-size:1.4rem">—</h2><button class="btn" id="anno-next" type="button" aria-label="Anno successivo">›</button></div>
+    </div>
+    <div id="anno-body" style="display:flex;flex-direction:column;gap:14px"></div>
+  </section>
+
   <!-- altro -->
   <section id="view-altro" class="view" hidden>
     <div class="card">
@@ -604,7 +620,7 @@ label.field, div.field { display: flex; flex-direction: column; gap: 6px; }
         <div class="row wrap"><button id="btn-restore-yes" class="btn danger">Sostituisci tutti i dati</button><button id="btn-restore-no" class="btn">Annulla</button></div>
       </div>
       <div class="small muted">Il backup è un file JSON con tutto: movimenti, categorie, obiettivi, patrimonio e note. Il ripristino sostituisce tutti i dati.</div>
-      <div class="small muted">Prisma · versione 3.8</div>
+      <div class="small muted">Prisma · versione 3.9</div>
     </div>
   </section>
 </main>
@@ -745,6 +761,7 @@ label.field, div.field { display: flex; flex-direction: column; gap: 6px; }
       <button type="button" class="ditem" data-go="budget" data-bseg="rimborsi"><span class="e">🤝</span>Da farti restituire</button>
       <button type="button" class="ditem" data-go="patrimonio"><span class="e">💎</span>Patrimonio</button>
       <button type="button" class="ditem" data-go="analisi"><span class="e">📊</span>Analisi e check-up</button>
+      <button type="button" class="ditem" data-go="anno"><span class="e">📆</span>Il tuo anno e 730</button>
       <button type="button" class="ditem" data-go="altro"><span class="e">⚙️</span>Categorie e backup</button>
     </div>
     <div class="banner nudge dfoot" id="backup-nudge" hidden><span id="backup-nudge-text"></span><button class="btn" id="btn-nudge-backup" type="button">Fai backup</button></div>
@@ -1080,11 +1097,11 @@ function toast(msg, actions) {
 function banner(msg) { const b = $("#banner"); if (!msg) { b.hidden = true; return; } b.textContent = msg; b.hidden = false; }
 
 /* ---------- routing ---------- */
-const VIEWS = ["panoramica", "lista", "budget", "patrimonio", "analisi", "altro"];
+const VIEWS = ["panoramica", "lista", "budget", "patrimonio", "analisi", "anno", "altro"];
 function route() {
   const h = (location.hash || "").replace("#", ""); S.view = VIEWS.includes(h) ? h : "panoramica"; renderAll(); window.scrollTo(0, 0);
 }
-const VIEW_TITLES = { panoramica: "Panoramica", lista: "Movimenti", budget: "Budget e obiettivi", patrimonio: "Patrimonio", analisi: "Analisi", altro: "Categorie e backup" };
+const VIEW_TITLES = { anno: "Il tuo anno e 730", panoramica: "Panoramica", lista: "Movimenti", budget: "Budget e obiettivi", patrimonio: "Patrimonio", analisi: "Analisi", altro: "Categorie e backup" };
 function syncHeaderH() { const h = $(".hero"); if (h) document.documentElement.style.setProperty("--hh", h.offsetHeight + "px"); }
 function showView() {
   const needSetup = S.loaded && !S.cfg;
@@ -1093,7 +1110,7 @@ function showView() {
   for (const v of VIEWS) $(`#view-${v}`).hidden = !ready || S.view !== v;
   $("#btn-menu").hidden = !ready; $("#btn-search").hidden = !ready;
   $("#view-title").textContent = ready ? VIEW_TITLES[S.view] : "";
-  $("#monthpill").hidden = !ready || S.view === "altro" || S.view === "patrimonio";
+  $("#monthpill").hidden = !ready || S.view === "altro" || S.view === "patrimonio" || S.view === "anno";
   $("#hero-hint").hidden = !needSetup;
   $("#fabs").hidden = !ready || S.view !== "lista";
   document.body.classList.toggle("home", ready && S.view === "panoramica");
@@ -1481,6 +1498,97 @@ function renderAnalisi() {
   }) : [el("div", { class: "empty", text: "Nessuna uscita nel periodo." })]));
 }
 
+/* ---------- the year at a glance, and what to bring to the 730 ---------- */
+const DED = [
+  ["Spese sanitarie", "Scontrini parlanti con il codice fiscale o fatture. Visite, dentista e analisi vanno pagati in modo tracciabile (carta, bonifico, Satispay); i farmaci anche in contanti.", (t) => t.c === "salute"],
+  ["Spese veterinarie", "Fatture del veterinario e scontrini parlanti dei farmaci per animali.", (t) => t.c === "animali" && /veterin|clinica|\bvet\b/i.test(t.n || "")],
+  ["Asilo nido", "Ricevute delle rette. La parte rimborsata con il Bonus nido INPS non si può anche detrarre.", (t) => /\b(asilo|nido|retta)\b/i.test(t.n || "")],
+  ["Donazioni", "Ricevuta dell'ente (onlus o ente del terzo settore) e pagamento tracciabile.", (t) => t.c === "donazioni" || /oxfam|unicef|emergency|airc|telethon|onlus|donazion/i.test(t.n || "")],
+  ["Mutuo prima casa (rate pagate)", "Si detraggono solo gli interessi, non tutta la rata: li trovi nella certificazione che la banca manda a inizio anno.", (t) => /\bmutuo\b/i.test(t.n || "")],
+];
+function deductibles(y) {
+  const tx = perTx(perYear(y)).filter((t) => t.a < 0);
+  return DED.map(([title, need, f]) => { const items = tx.filter(f).sort((a, b) => (a.d < b.d ? -1 : 1)); return { title, need, items, total: round2(-items.reduce((acc, t) => acc + t.a, 0)) }; });
+}
+function dedText(y) {
+  const out = [`Spese ${y} da portare al 730 (da Prisma; da verificare con ricevute e documenti)`, ""];
+  for (const g of deductibles(y)) { if (!g.items.length) continue; out.push(`${g.title.toUpperCase()}: ${nf2.format(g.total)} € (${g.items.length})`); for (const t of g.items) out.push(`- ${t.d.slice(8)}/${t.d.slice(5, 7)}/${y} ${t.n || catById(t.c).name}: ${nf2.format(-t.a)} €`); out.push(""); }
+  const nido = perTx(perYear(y)).filter((t) => t.c === "nido" && t.a > 0).reduce((acc, t) => acc + t.a, 0);
+  if (nido) out.push(`Bonus nido INPS incassato nel ${y}: ${nf2.format(nido)} €`);
+  return out.join("\n");
+}
+function yearStats(y) {
+  const cy = Number(todayISO().slice(0, 4)); const upto = y < cy ? `${y}-12-31` : todayISO();
+  const P = perCustom(`${y}-01-01`, upto); const Pp = perCustom(`${y - 1}-01-01`, `${y - 1}${upto.slice(4)}`);
+  // loans received and loans paid off early are not income or spending: keep them aside
+  const extra = (x) => (x.a > 0 && (x.c === "prestiti" || /prestit|finanziam/.test(norm(catById(x.c).name)))) || (x.a < 0 && Math.abs(x.a) >= BIG && (x.c === "rate" || /estinzion/i.test(x.n || "")));
+  const all = perTx(P).filter((x) => !isGiro(x)); const big = all.filter(extra);
+  let inc = 0, out = 0; for (const x of all) { if (extra(x)) continue; if (x.a > 0) inc += x.a; else out += x.a; }
+  const t = { inc: round2(inc), out: round2(out), net: round2(inc + out) }; const cur = perCatSpend(P, false).m; const prev = perCatSpend(Pp, false).m;
+  const ck = curMonthKey(); const months = []; for (let m = 1; m <= 12; m++) { const k = `${y}-${pad(m)}`; if (k < ck && k >= firstDate().slice(0, 7)) months.push(k); }
+  const mOut = months.map((k) => [k, [...perCatSpend(perMonth(k), false).m.values()].reduce((acc, v) => acc + v, 0)]);
+  const caps = cats().filter((c) => !c.archived && Number(c.cap) > 0).map((c) => { const ok = months.filter((k) => Math.max(0, perNetByCat(perMonth(k)).get(c.id) || 0) <= Number(c.cap) + 0.005).length; return [c, ok, months.length]; });
+  const fees = round2(-perTx(P).filter(isFee).reduce((acc, x) => acc + x.a, 0));
+  const deltas = [...new Set([...cur.keys(), ...prev.keys()])].map((c) => [c, round2((cur.get(c) || 0) - (prev.get(c) || 0))]).filter(([, d]) => Math.abs(d) >= 50).sort((a, b) => b[1] - a[1]);
+  return { y, upto, P, t, big, cur, prev, months, mOut, caps, fees, deltas, nw0: nwAt(`${y - 1}-12-31`).total, nw1: nwAt(upto).total, partial: y === cy };
+}
+function yearPrompt(st) {
+  const L = [
+    "Fammi da consulente di budget personale. Rispondi in italiano, dandomi del tu, in modo diretto e concreto, usando SOLO i numeri qui sotto.",
+    `Commenta il mio ${st.y}${st.partial ? ` (dati fino al ${st.upto})` : ""} e proponimi 3 obiettivi concreti per l'anno dopo. Non consigliarmi prodotti finanziari specifici. Massimo 250 parole.`,
+    ...(payday() ? [`Prendo lo stipendio il ${payday()} e lo uso come budget per il mese dopo.`] : []),
+    "", "La mia situazione e i miei obiettivi:", S.cfg.notes || "(nessuna nota)", "",
+    "Numeri senza giroconti e senza prestiti ricevuti o estinti:",
+    `Entrate ${nf2.format(st.t.inc)} €, uscite ${nf2.format(st.t.out)} €, risparmiato ${nf2.format(st.t.net)} €.`,
+    `Patrimonio netto: ${nf2.format(st.nw0)} € a fine ${st.y - 1}, ${nf2.format(st.nw1)} € ${st.partial ? "oggi" : `a fine ${st.y}`}.`,
+    "Uscite per categoria (stesso periodo dell'anno prima tra parentesi):",
+    ...[...st.cur].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([c, v]) => `- ${catById(c).name}: ${nf2.format(v)} € (${nf2.format(st.prev.get(c) || 0)} €)`),
+    "Tetti mensili rispettati:", ...st.caps.map(([c, ok, n]) => `- ${c.name} (${nf0.format(c.cap)} €): ${ok} mesi su ${n}`),
+    `Commissioni bancarie: ${nf2.format(st.fees)} €.`,
+    ...(st.big.length ? [`Prestiti ricevuti o estinti, esclusi dai totali: ${st.big.map((x) => `${x.n || catById(x.c).name} ${nf2.format(x.a)} €`).join("; ")}.`] : []),
+    ...goalLines(),
+  ];
+  return L.join("\n");
+}
+function renderAnno() {
+  const cy = Number(todayISO().slice(0, 4)); if (!S.year) S.year = Number(todayISO().slice(5, 7)) <= 3 ? cy - 1 : cy;
+  S.year = Math.min(S.year, cy); const y = S.year; const first = Number(firstDate().slice(0, 4));
+  $("#anno-y").textContent = String(y); $("#anno-next").disabled = y >= cy; $("#anno-prev").disabled = y <= first;
+  const st = yearStats(y); const t = st.t; const rate = t.inc > 0 ? Math.round((t.net / t.inc) * 100) : null;
+  const kv = (k, v, cls) => [el("span", { text: k }), el("b", { class: cls || "", text: v })];
+  const full = st.mOut.filter(([, v]) => v > 0); const hi = full.slice().sort((a, b) => b[1] - a[1])[0], lo = full.slice().sort((a, b) => a[1] - b[1])[0];
+  const top = [...st.cur].sort((a, b) => b[1] - a[1]).slice(0, 5); const topTot = [...st.cur.values()].reduce((acc, v) => acc + v, 0);
+  const up = st.deltas.filter(([, d]) => d > 0).slice(0, 3), down = st.deltas.filter(([, d]) => d < 0).reverse().slice(0, 3);
+  const recap = el("div", { class: "card" },
+    el("div", { class: "eyebrow", text: st.partial ? `Il tuo ${y} fino a oggi` : `Il tuo ${y}` }),
+    el("div", { class: "pace-head" }, el("div", { class: "big " + (t.net >= 0 ? "pos" : "neg"), text: eurS0(t.net) }), el("span", { class: "small muted", text: t.net >= 0 ? (rate != null ? `risparmiato · ${rate}% delle entrate` : "risparmiato") : `speso più di quanto entrato${rate != null ? ` (${-rate}% delle entrate)` : ""}` })),
+    el("div", { class: "kv" }, ...kv("Entrate", eur0(t.inc), "pos"), ...kv("Uscite", eur0(-t.out), "neg"),
+      ...kv(`Patrimonio a fine ${y - 1}`, eur0(st.nw0)), ...kv(st.partial ? "Patrimonio oggi" : `Patrimonio a fine ${y}`, eur0(st.nw1)),
+      ...(hi ? kv("Mese più caro", `${cap1(monthName(hi[0]))} · ${eur0(hi[1])}`) : []), ...(lo && lo !== hi ? kv("Mese più leggero", `${cap1(monthName(lo[0]))} · ${eur0(lo[1])}`) : []),
+      ...kv("Commissioni bancarie", eur(st.fees))),
+    el("div", { class: "small muted", text: `Senza giroconti e senza prestiti ricevuti o estinti${st.big.length ? ` (${st.big.length}: ${st.big.map((x) => `${x.n || catById(x.c).name} ${eurS0(x.a)}`).join(", ")})` : ""}. Il patrimonio conta i debiti solo se li hai inseriti in Patrimonio.` }));
+  const where = el("div", { class: "card" }, el("h2", { text: "Dove sono andati i soldi" }),
+    ...top.map(([c, v]) => { const cat = catById(c); return el("button", { class: "lrow", type: "button", onclick: () => { goLista({ c, key: null, label: cat.name }, perYear(y)); } }, icon(cat),
+      el("span", { style: "min-width:0" }, el("div", { class: "nm", text: cat.name }), el("div", { class: "mini" }, el("i", { style: `--h:${cat.hue};width:${((v / (top[0][1] || 1)) * 100).toFixed(1)}%` }))),
+      el("span", { class: "rt" }, el("b", { text: eur0(v) }), el("span", { text: `${topTot ? Math.round((v / topTot) * 100) : 0}%` }))); }),
+    up.length || down.length ? el("div", { class: "small", style: "margin-top:6px" }, el("b", { text: `Rispetto al ${y - 1}${st.partial ? " (stesso periodo)" : ""}: ` }),
+      [...up.map(([c, d]) => `${catById(c).name} +${nf0.format(d)} €`), ...down.map(([c, d]) => `${catById(c).name} −${nf0.format(-d)} €`)].join(" · ")) : null);
+  const capsCard = st.caps.length && st.months.length ? el("div", { class: "card" }, el("h2", { text: "Tetti mensili" }), el("div", { class: "small muted", text: `Mesi in cui sei rimasto dentro il tetto, su ${st.months.length} mesi conclusi.` }),
+    el("div", { class: "kv" }, ...st.caps.flatMap(([c, ok, n]) => kv(`${c.emoji || ""} ${c.name} · ${nf0.format(c.cap)} €`, `${ok} su ${n}`, ok / n >= 0.75 ? "pos" : ok / n >= 0.5 ? "warn" : "neg")))) : null;
+  const ai = el("div", { class: "card" }, el("h2", { text: "Commento all'anno con l'AI" }), el("div", { class: "small muted", text: `Copio il riepilogo dell'anno e apro ${aiChoice()[1]}: incolli e ricevi un commento con 3 obiettivi per il ${y + 1}. L'AI si cambia in Analisi.` }),
+    el("button", { class: "btn primary block", type: "button", onclick: () => askAi(yearPrompt(st)) }, `Chiedi a ${aiChoice()[1]}`));
+  const ded = deductibles(y); const nido = round2(perTx(perYear(y)).filter((x) => x.c === "nido" && x.a > 0).reduce((acc, x) => acc + x.a, 0));
+  const c730 = el("div", { class: "card" },
+    el("h2", { text: `Per il 730: spese del ${y}` }),
+    el("div", { class: "small muted", text: `Le spese del ${y} si mettono nel 730 che si presenta nel ${y + 1}. Qui trovi quelle che di solito si possono detrarre, prese dai tuoi movimenti: servono a non dimenticare niente, ma valgono solo con ricevute e documenti. Regole e limiti li verifica chi ti fa il 730.` }),
+    ...ded.map((g) => el("details", { class: "ded" }, el("summary", {}, el("span", { text: `${g.title} · ${g.items.length}` }), el("b", { text: eur(g.total) })),
+      el("div", { class: "need", text: g.need }),
+      ...(g.items.length ? g.items.slice(0, 60).map((x) => el("div", { class: "it" }, el("span", { text: `${fmtD(x.d)} · ${x.n || catById(x.c).name}` }), el("span", { text: eur(-x.a) }))) : [el("div", { class: "small muted", text: "Nessun movimento trovato." })]))),
+    nido ? el("div", { class: "small", text: `Bonus nido INPS incassato nel ${y}: ${eur(nido)}.` }) : null,
+    el("button", { class: "btn block", type: "button", onclick: async () => { try { await navigator.clipboard.writeText(dedText(y)); toast("Elenco copiato: incollalo in una nota o mandalo al CAF."); } catch (_) { toast("Non riesco a copiare: riprova."); } } }, "Copia l'elenco per il 730"));
+  $("#anno-body").replaceChildren(...[recap, where, capsCard, ai, c730].filter(Boolean));
+}
+
 /* ---------- render: altro ---------- */
 function detectPayday() { const r = recurringList().filter((x) => x.a > 0).sort((a, b) => b.a - a.a)[0]; return r && r.a >= 500 ? r : null; }
 function renderPayCard() {
@@ -1524,6 +1632,7 @@ function renderAll() {
   else if (S.view === "patrimonio") renderPatrimonio();
   else if (S.view === "analisi") renderAnalisi();
   else if (S.view === "altro") renderAltro();
+  else if (S.view === "anno") renderAnno();
 }
 
 /* ---------- movement sheet ---------- */
@@ -1826,12 +1935,12 @@ function renderAiPick() {
   $("#ai-pick").replaceChildren(...AIS.map(([id, name]) => el("button", { type: "button", class: "chipbtn", "aria-pressed": String(id === cur), onclick: async () => { try { await writeCfg({ ...S.cfg, ai: id }); } catch (_) {} } }, name)));
   $("#btn-ask-ai").textContent = `Chiedi a ${aiChoice()[1]}`;
 }
-function askAi() { // copy and open in the same tap: iPhone allows both only during the tap
-  const [, name, url] = aiChoice(); const text = buildCheckupPrompt(S.per); const st = $("#copy-status");
+function askAi(text) { // copy and open in the same tap: iPhone allows both only during the tap
+  const [, name, url] = aiChoice(); const own = typeof text === "string"; if (!own) text = buildCheckupPrompt(S.per); const st = $("#copy-status");
   let p; try { p = navigator.clipboard.writeText(text); } catch (e) { p = Promise.reject(e); }
   window.open(url, "_blank", "noopener");
-  p.then(() => { st.className = "small pos"; st.textContent = `✓ Copiato. In ${name} tieni premuto, Incolla e invia.`; $("#copy-box").replaceChildren(); })
-    .catch(() => copySummary());
+  p.then(() => { if (own) toast(`Copiato: in ${name} tieni premuto, Incolla e invia.`); else { st.className = "small pos"; st.textContent = `✓ Copiato. In ${name} tieni premuto, Incolla e invia.`; $("#copy-box").replaceChildren(); } })
+    .catch(() => { if (own) toast("Non riesco a copiare: riprova."); else copySummary(); });
 }
 async function copySummary() {
   const text = buildCheckupPrompt(S.per); const st = $("#copy-status"); const box = $("#copy-box");
@@ -2700,7 +2809,7 @@ function setupSwipe() {
     const t = e.changedTouches[0]; const dx = t.clientX - sx, dy = t.clientY - sy;
     if (Date.now() - st > 700 || Math.abs(dx) < 70 || Math.abs(dy) > 50) return;
     if (sx < 28 && dx > 0) { openDrawer(); return; } // swipe from the left edge opens the menu
-    if (S.view === "altro" || S.view === "patrimonio" || S.per.type === "all") return;
+    if (S.view === "altro" || S.view === "patrimonio" || S.view === "anno" || S.per.type === "all") return;
     setPer(stepPer(S.per, dx < 0 ? 1 : -1)); renderAll();
   }, { passive: true });
 }
@@ -2767,7 +2876,9 @@ function bind() {
   $("#btn-restore-yes").addEventListener("click", doRestore);
   $("#btn-restore-no").addEventListener("click", () => { $("#restore-confirm").hidden = true; S.pendingRestore = null; });
   $("#btn-copy").addEventListener("click", copySummary);
-  $("#btn-ask-ai").addEventListener("click", askAi);
+  $("#btn-ask-ai").addEventListener("click", () => askAi());
+  $("#anno-prev").addEventListener("click", () => { S.year--; renderAnno(); });
+  $("#anno-next").addEventListener("click", () => { S.year++; renderAnno(); });
   $("#btn-save-notes").addEventListener("click", saveNotes);
   $("#bseg-tetti").addEventListener("click", () => { S.bseg = "tetti"; renderAll(); });
   $("#bseg-obiettivi").addEventListener("click", () => { S.bseg = "obiettivi"; renderAll(); });
