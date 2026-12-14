@@ -333,6 +333,15 @@ label.field, div.field { display: flex; flex-direction: column; gap: 6px; }
 .probrow { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .probrow input { width: 22px; height: 22px; accent-color: var(--accent); }
 .probrow .t2 { white-space: normal; }
+.chipbtn.tag[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tx .t2 .tg { color: var(--accent); font-weight: 700; }
+.tagcard { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; border: 0; background: var(--surface); box-shadow: var(--shadow); border-radius: 22px; padding: 14px 16px; text-align: left; color: var(--ink); width: 100%; }
+.tagcard .nm { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; }
+.tagcard .v { font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.tagcard .sub { grid-column: 1 / -1; font-size: 0.8rem; color: var(--muted); }
+.tagcard .bar { grid-column: 1 / -1; }
+.pickrow { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.pickrow input { width: 22px; height: 22px; accent-color: var(--accent); }
 .kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 0.92rem; }
 .kv b { font-family: var(--font-display); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 details.ded { border-top: 1px solid var(--line); padding: 10px 0 2px; }
@@ -552,6 +561,11 @@ details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font
     </div>
   </section>
 
+  <!-- etichette -->
+  <section id="view-etichette" class="view" hidden>
+    <div id="tags-body" style="display:flex;flex-direction:column;gap:14px"></div>
+  </section>
+
   <!-- anno -->
   <section id="view-anno" class="view" hidden>
     <div class="card" style="padding:8px">
@@ -620,7 +634,7 @@ details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font
         <div class="row wrap"><button id="btn-restore-yes" class="btn danger">Sostituisci tutti i dati</button><button id="btn-restore-no" class="btn">Annulla</button></div>
       </div>
       <div class="small muted">Il backup è un file JSON con tutto: movimenti, categorie, obiettivi, patrimonio e note. Il ripristino sostituisce tutti i dati.</div>
-      <div class="small muted">Prisma · versione 3.9</div>
+      <div class="small muted">Prisma · versione 4.0</div>
     </div>
   </section>
 </main>
@@ -647,6 +661,8 @@ details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font
       <input id="tx-date" type="date" aria-label="Data">
     </div>
     <label class="field" for="tx-note"><span>Descrizione</span><input id="tx-note" type="text" autocapitalize="sentences" placeholder="es. Conad, Benzina, Amazon"></label>
+    <div class="field" id="tx-tags-box"><span>Etichette (facoltativo: viaggio, progetto…)</span><div class="chips" id="tx-tags"></div>
+      <input id="tx-tag-new" type="text" autocapitalize="sentences" autocomplete="off" enterkeyhint="done" placeholder="+ nuova etichetta, es. Madeira"></div>
     <label class="field" for="tx-person" id="tx-person-box"><span>Te li deve restituire qualcuno? (facoltativo)</span><input id="tx-person" type="text" autocapitalize="words" autocomplete="off" list="people-list" placeholder="es. Paul"><datalist id="people-list"></datalist></label>
     <div class="small pos" id="tx-person-done" hidden></div>
     <button type="submit" class="btn block save">Salva</button>
@@ -761,6 +777,7 @@ details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font
       <button type="button" class="ditem" data-go="budget" data-bseg="rimborsi"><span class="e">🤝</span>Da farti restituire</button>
       <button type="button" class="ditem" data-go="patrimonio"><span class="e">💎</span>Patrimonio</button>
       <button type="button" class="ditem" data-go="analisi"><span class="e">📊</span>Analisi e check-up</button>
+      <button type="button" class="ditem" data-go="etichette"><span class="e">🏷️</span>Etichette e progetti</button>
       <button type="button" class="ditem" data-go="anno"><span class="e">📆</span>Il tuo anno e 730</button>
       <button type="button" class="ditem" data-go="altro"><span class="e">⚙️</span>Categorie e backup</button>
     </div>
@@ -1078,13 +1095,15 @@ function parseQuick(text) {
   if (last) note = s.slice(0, last.index) + " " + s.slice(last.index + last[0].length);
   note = note.replace(/\s+/g, " ").replace(/^[\s\-–:,]+|[\s\-–:,]+$/g, "").trim();
   if (note) note = note.charAt(0).toUpperCase() + note.slice(1);
-  if (!last) return { note, amount: null, date, c: guessCategory(note, null) };
+  const tags = []; note = note.replace(/#([\p{L}\p{N}_-]+)/gu, (_, w) => { tags.push(tagName(w)); return " "; }).replace(/\s+/g, " ").trim();
+  if (note) note = note.charAt(0).toUpperCase() + note.slice(1);
+  if (!last) return { note, amount: null, date, c: guessCategory(note, null), g: tags };
   const num = parseAmount(last[2]);
   const plus = last[1] === "+";
   let c = guessCategory(note, plus ? true : null);
   const isIn = plus || (c && catById(c).kind === "in");
   if (!c) c = fallbackCat(isIn);
-  return { note, amount: isIn ? Math.abs(num) : -Math.abs(num), date, c };
+  return { note, amount: isIn ? Math.abs(num) : -Math.abs(num), date, c, g: tags };
 }
 
 /* ---------- toast, banner ---------- */
@@ -1097,11 +1116,11 @@ function toast(msg, actions) {
 function banner(msg) { const b = $("#banner"); if (!msg) { b.hidden = true; return; } b.textContent = msg; b.hidden = false; }
 
 /* ---------- routing ---------- */
-const VIEWS = ["panoramica", "lista", "budget", "patrimonio", "analisi", "anno", "altro"];
+const VIEWS = ["panoramica", "lista", "budget", "patrimonio", "analisi", "etichette", "anno", "altro"];
 function route() {
   const h = (location.hash || "").replace("#", ""); S.view = VIEWS.includes(h) ? h : "panoramica"; renderAll(); window.scrollTo(0, 0);
 }
-const VIEW_TITLES = { anno: "Il tuo anno e 730", panoramica: "Panoramica", lista: "Movimenti", budget: "Budget e obiettivi", patrimonio: "Patrimonio", analisi: "Analisi", altro: "Categorie e backup" };
+const VIEW_TITLES = { etichette: "Etichette e progetti", anno: "Il tuo anno e 730", panoramica: "Panoramica", lista: "Movimenti", budget: "Budget e obiettivi", patrimonio: "Patrimonio", analisi: "Analisi", altro: "Categorie e backup" };
 function syncHeaderH() { const h = $(".hero"); if (h) document.documentElement.style.setProperty("--hh", h.offsetHeight + "px"); }
 function showView() {
   const needSetup = S.loaded && !S.cfg;
@@ -1110,7 +1129,7 @@ function showView() {
   for (const v of VIEWS) $(`#view-${v}`).hidden = !ready || S.view !== v;
   $("#btn-menu").hidden = !ready; $("#btn-search").hidden = !ready;
   $("#view-title").textContent = ready ? VIEW_TITLES[S.view] : "";
-  $("#monthpill").hidden = !ready || S.view === "altro" || S.view === "patrimonio" || S.view === "anno";
+  $("#monthpill").hidden = !ready || S.view === "altro" || S.view === "patrimonio" || S.view === "anno" || S.view === "etichette";
   $("#hero-hint").hidden = !needSetup;
   $("#fabs").hidden = !ready || S.view !== "lista";
   document.body.classList.toggle("home", ready && S.view === "panoramica");
@@ -1366,7 +1385,7 @@ function txRow(t) {
   const c = catById(t.c);
   return el("button", { class: "tx", type: "button", onclick: () => openTx(t) },
     icon(c),
-    el("span", { style: "min-width:0" }, el("div", { class: "t1", text: t.n || c.name }), el("div", { class: "t2" }, c.name, t.p && !t.ok ? el("span", { class: "owe", text: ` · 🤝 ${t.p}` }) : null)),
+    el("span", { style: "min-width:0" }, el("div", { class: "t1", text: t.n || c.name }), el("div", { class: "t2" }, c.name, t.p && !t.ok ? el("span", { class: "owe", text: ` · 🤝 ${t.p}` }) : null, t.g && t.g.length ? el("span", { class: "tg", text: ` · 🏷️ ${t.g.join(", ")}` }) : null)),
     el("span", { class: "a " + (t.a >= 0 ? "pos" : "neg"), text: eurS(t.a) }));
 }
 function groupByDay(list) {
@@ -1383,7 +1402,7 @@ function groupByDay(list) {
 function renderLista() {
   const box = $("#tx-list"); const q = norm(S.search);
   if (q.length >= 2) {
-    const hits = allTx().filter((t) => norm(t.n).includes(q) || norm(catById(t.c).name).includes(q)).sort(byDateDesc);
+    const hits = allTx().filter((t) => norm(t.n).includes(q) || (t.g || []).some((g) => norm(g).includes(q)) || norm(catById(t.c).name).includes(q)).sort(byDateDesc);
     const sum = round2(hits.reduce((s, t) => s + t.a, 0));
     $("#list-sub").textContent = hits.length ? `${hits.length} movimenti trovati in tutto lo storico · totale ${eurS(sum)}${hits.length > 150 ? " · mostro i 150 più recenti" : ""}` : "";
     box.replaceChildren(...(hits.length ? groupByDay(hits.slice(0, 150)) : [el("div", { class: "empty", text: "Nessun movimento trovato." })]));
@@ -1498,6 +1517,100 @@ function renderAnalisi() {
   }) : [el("div", { class: "empty", text: "Nessuna uscita nel periodo." })]));
 }
 
+/* ---------- tags: trips and projects across categories ---------- */
+function tagStats() {
+  const m = new Map();
+  for (const t of allTx()) for (const g of t.g || []) {
+    const k = norm(g); if (!k) continue; let e = m.get(k);
+    if (!e) { e = { k, name: g, items: [], spent: 0, inc: 0, first: t.d, last: t.d }; m.set(k, e); }
+    e.items.push(t); const v = spendOf(t); e.spent += v; if (!v && t.a > 0 && !isGiro(t)) e.inc += t.a;
+    if (t.d < e.first) e.first = t.d; if (t.d > e.last) { e.last = t.d; e.name = g; }
+  }
+  for (const e of m.values()) { e.spent = round2(e.spent); e.inc = round2(e.inc); e.items.sort(byDateDesc); }
+  return [...m.values()].sort((a, b) => (a.last < b.last ? 1 : -1));
+}
+function tagName(w) { const k = norm(w); const hit = tagStats().find((e) => e.k === k); return hit ? hit.name : cap1(String(w).trim()); }
+const tagMeta = (k) => (S.cfg && S.cfg.tagMeta && S.cfg.tagMeta[k]) || {};
+function renderTxTags() {
+  const sel = new Set(S.txTags.map(norm));
+  const known = tagStats().map((e) => e.name).filter((n) => !sel.has(norm(n))).slice(0, 10);
+  $("#tx-tags").replaceChildren(...[...S.txTags, ...known].map((n) => el("button", { type: "button", class: "chipbtn tag", "aria-pressed": String(sel.has(norm(n))), onclick: () => {
+    S.txTags = sel.has(norm(n)) ? S.txTags.filter((x) => norm(x) !== norm(n)) : [...S.txTags, n]; renderTxTags(); } }, `🏷️ ${n}`)));
+}
+function addTypedTags() {
+  const inp = $("#tx-tag-new"); const parts = inp.value.split(",").map((x) => x.replace(/^#/, "").trim()).filter(Boolean); inp.value = "";
+  for (const w of parts) { const n = tagName(w); if (!S.txTags.some((x) => norm(x) === norm(n))) S.txTags.push(n); }
+}
+async function retag(fn) { // fn(tx) -> new tags array or null to leave it
+  let n = 0;
+  for (const k of [...S.months.keys()]) {
+    const arr = S.months.get(k); let changed = false;
+    const next = arr.map((t) => { const g = fn(t); if (!g) return t; changed = true; n++; const c = { ...t }; if (g.length) c.g = g; else delete c.g; return c; });
+    if (changed) await writeMonth(k, next);
+  }
+  return n;
+}
+function renderTags() {
+  const all = tagStats(); const box = $("#tags-body");
+  if (S.tagSel && !all.some((e) => e.k === S.tagSel) && !(S.tagNew && norm(S.tagNew) === S.tagSel)) S.tagSel = null;
+  if (!S.tagSel) {
+    box.replaceChildren(
+      el("div", { class: "card" }, el("h2", { text: "Etichette e progetti" }),
+        el("div", { class: "small muted", text: "Un'etichetta raccoglie le spese di un viaggio o di un progetto (Madeira, Giardino, Fotovoltaico) anche se sono in categorie diverse. La metti quando segni una spesa, scrivi #Madeira nell'inserimento veloce, oppure la aggiungi dopo a più movimenti insieme." }),
+        el("form", { class: "row", onsubmit: (e) => { e.preventDefault(); const v = $("#tag-create").value.replace(/^#/, "").trim(); if (!v) return; S.tagSel = norm(v); S.tagNew = cap1(v); $("#tag-create").value = ""; renderTags(); } },
+          el("input", { id: "tag-create", type: "text", placeholder: "Nuova etichetta, es. Madeira", autocomplete: "off", autocapitalize: "sentences" }), el("button", { class: "btn primary", type: "submit" }, "Crea"))),
+      ...(all.length ? all.map((e) => { const b = Number(tagMeta(e.k).budget) || 0; const q = b ? e.spent / b : 0;
+        return el("button", { class: "tagcard", type: "button", onclick: () => { S.tagSel = e.k; S.tagNew = null; renderTags(); window.scrollTo(0, 0); } },
+          el("span", { class: "nm", text: `🏷️ ${e.name}` }), el("span", { class: "v", text: eur0(e.spent) }),
+          el("span", { class: "sub", text: `${e.items.length} moviment${e.items.length === 1 ? "o" : "i"} · ${e.first === e.last ? fmtD(e.first, true) : `dal ${fmtD(e.first, true)} al ${fmtD(e.last, true)}`}${b ? ` · budget ${eur0(b)}` : ""}` }),
+          b ? el("div", { class: "bar" }, el("i", { style: `width:${Math.min(100, q * 100).toFixed(1)}%;background:${q > 1 ? "var(--neg)" : q >= 0.8 ? "var(--warn)" : "var(--pos)"}` })) : null); })
+        : [el("div", { class: "card" }, el("div", { class: "empty", text: "Nessuna etichetta ancora." }))]));
+    return;
+  }
+  const e = all.find((x) => x.k === S.tagSel) || { k: S.tagSel, name: S.tagNew || S.tagSel, items: [], spent: 0, inc: 0, first: todayISO(), last: todayISO() };
+  const meta = tagMeta(e.k); const b = Number(meta.budget) || 0;
+  const byCat = new Map(); for (const t of e.items) { const v = spendOf(t); if (v) byCat.set(t.c, (byCat.get(t.c) || 0) + v); }
+  const cats2 = [...byCat].sort((a, c) => c[1] - a[1]);
+  const head = el("div", { class: "card" },
+    el("button", { class: "linkbtn", type: "button", onclick: () => { S.tagSel = null; renderTags(); } }, "‹ Tutte le etichette"),
+    el("div", { class: "eyebrow", text: `🏷️ ${e.name}` }),
+    el("div", { class: "pace-head" }, el("div", { class: "big", text: eur(e.spent) }), el("span", { class: "small muted", text: e.items.length ? `${e.items.length} movimenti · ${e.first === e.last ? fmtD(e.first, true) : `${fmtD(e.first, true)} – ${fmtD(e.last, true)}`}` : "ancora nessun movimento" })),
+    e.inc ? el("div", { class: "small", text: `Entrate con questa etichetta: ${eur(e.inc)} (non tolte dal totale).` }) : null,
+    b ? el("div", {}, el("div", { class: "bar" }, el("i", { style: `width:${Math.min(100, (e.spent / b) * 100).toFixed(1)}%;background:${e.spent > b ? "var(--neg)" : "var(--pos)"}` })),
+      el("div", { class: "small " + (e.spent > b ? "neg" : "muted"), text: e.spent > b ? `Oltre il budget di ${eur0(e.spent - b)} (budget ${eur0(b)})` : `Restano ${eur0(b - e.spent)} su ${eur0(b)}` })) : null,
+    el("div", { class: "kv" }, ...cats2.flatMap(([c, v]) => [el("span", { text: `${catById(c).emoji || ""} ${catById(c).name}` }), el("b", { text: eur(v) })])));
+  // add movements to this tag
+  const from = S.tagFrom || (e.items.length ? addDays(e.first, -3) : addDays(todayISO(), -30)), to = S.tagTo || (e.items.length ? addDays(e.last, 3) : todayISO());
+  const cand = allTx().filter((t) => t.d >= from && t.d <= to && !(t.g || []).some((g) => norm(g) === e.k) && !isGiro(t)).sort(byDateDesc);
+  const words = e.k.split(" ").filter((w) => w.length >= 3);
+  if (!S.tagPick || S.tagPickFor !== `${e.k}|${from}|${to}`) { S.tagPickFor = `${e.k}|${from}|${to}`; S.tagPick = new Set(cand.filter((t) => words.some((w) => norm(t.n).includes(w))).map((t) => t.i)); }
+  const addCard = el("div", { class: "card" }, el("h2", { text: "Aggiungi movimenti" }),
+    el("div", { class: "small muted", text: "Scegli le date del viaggio o del progetto e spunta i movimenti. Quelli che nella descrizione contengono il nome dell'etichetta sono già spuntati." }),
+    el("div", { class: "dates" }, el("input", { type: "date", value: from, "aria-label": "Dal", onchange: (ev) => { S.tagFrom = ev.target.value; renderTags(); } }), el("input", { type: "date", value: to, "aria-label": "Al", onchange: (ev) => { S.tagTo = ev.target.value; renderTags(); } })),
+    ...(cand.length ? cand.slice(0, 120).map((t) => { const cb = el("input", { type: "checkbox", "aria-label": `${t.n || catById(t.c).name} ${eurS(t.a)}` }); cb.checked = S.tagPick.has(t.i);
+      cb.addEventListener("change", () => { if (cb.checked) S.tagPick.add(t.i); else S.tagPick.delete(t.i); $("#tag-add-go").textContent = `Aggiungi ${S.tagPick.size} a ${e.name}`; });
+      return el("label", { class: "pickrow" }, cb, el("span", { style: "min-width:0" }, el("div", { class: "t1", text: t.n || catById(t.c).name }), el("div", { class: "t2", text: `${fmtD(t.d, true)} · ${catById(t.c).name}` })), el("span", { class: "a " + (t.a >= 0 ? "pos" : "neg"), text: eurS(t.a) })); })
+      : [el("div", { class: "small muted", text: "Nessun movimento senza etichetta in queste date." })]),
+    cand.length ? el("button", { class: "btn primary block", id: "tag-add-go", type: "button", onclick: async () => {
+      const ids = new Set(S.tagPick); if (!ids.size) { toast("Spunta almeno un movimento."); return; }
+      try { const n = await retag((t) => (ids.has(t.i) ? [...(t.g || []), e.name] : null)); S.tagPick = null; toast(`Aggiunti ${n} movimenti a ${e.name}.`); } catch (_) {} } }, `Aggiungi ${S.tagPick.size} a ${e.name}`) : null);
+  const list = e.items.length ? el("div", { class: "card" }, el("h2", { text: "Movimenti" }), ...groupByDay(e.items)) : null;
+  const bid = "tag-del";
+  const manage = el("div", { class: "card" }, el("h2", { text: "Impostazioni" }),
+    el("form", { class: "row", onsubmit: async (ev) => { ev.preventDefault(); const v = parseAmount($("#tag-budget").value); const tm = { ...(S.cfg.tagMeta || {}) }; tm[e.k] = { ...(tm[e.k] || {}), budget: Number.isFinite(v) && v > 0 ? round2(v) : null };
+      try { await writeCfg({ ...S.cfg, tagMeta: tm }); toast(Number.isFinite(v) && v > 0 ? `Budget di ${e.name}: ${eur0(v)}.` : "Budget tolto."); } catch (_) {} } },
+      el("label", { class: "field", style: "flex:1" }, el("span", { text: "Budget totale (facoltativo)" }), el("input", { id: "tag-budget", inputmode: "decimal", placeholder: "es. 10.000", value: b ? nf2.format(b) : "" })),
+      el("button", { class: "btn", type: "submit", style: "align-self:flex-end" }, "Salva")),
+    e.items.length ? el("form", { class: "row", onsubmit: async (ev) => { ev.preventDefault(); const v = $("#tag-rename").value.replace(/^#/, "").trim(); if (!v || norm(v) === e.k) return;
+      try { const nn = cap1(v); await retag((t) => ((t.g || []).some((g) => norm(g) === e.k) ? [...new Set([...(t.g || []).filter((g) => norm(g) !== e.k), nn])] : null));
+        const tm = { ...(S.cfg.tagMeta || {}) }; if (tm[e.k]) { tm[norm(nn)] = tm[e.k]; delete tm[e.k]; await writeCfg({ ...S.cfg, tagMeta: tm }); } S.tagSel = norm(nn); toast(`Rinominata in ${nn}.`); } catch (_) {} } },
+      el("label", { class: "field", style: "flex:1" }, el("span", { text: "Nuovo nome" }), el("input", { id: "tag-rename", type: "text", value: e.name, autocapitalize: "sentences" })),
+      el("button", { class: "btn", type: "submit", style: "align-self:flex-end" }, "Rinomina")) : null,
+    e.items.length ? el("button", { class: "btn danger block", id: bid, type: "button", onclick: armed(() => $("#" + bid), "Togli l'etichetta da tutti i movimenti", async () => {
+      try { const n = await retag((t) => ((t.g || []).some((g) => norm(g) === e.k) ? (t.g || []).filter((g) => norm(g) !== e.k) : null)); S.tagSel = null; toast(`Etichetta tolta da ${n} movimenti. I movimenti restano.`); } catch (_) {} }) }, "Togli l'etichetta da tutti i movimenti") : null);
+  box.replaceChildren(...[head, addCard, list, manage].filter(Boolean));
+}
+
 /* ---------- the year at a glance, and what to bring to the 730 ---------- */
 const DED = [
   ["Spese sanitarie", "Scontrini parlanti con il codice fiscale o fatture. Visite, dentista e analisi vanno pagati in modo tracciabile (carta, bonifico, Satispay); i farmaci anche in contanti.", (t) => t.c === "salute"],
@@ -1545,6 +1658,7 @@ function yearPrompt(st) {
     ...[...st.cur].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([c, v]) => `- ${catById(c).name}: ${nf2.format(v)} € (${nf2.format(st.prev.get(c) || 0)} €)`),
     "Tetti mensili rispettati:", ...st.caps.map(([c, ok, n]) => `- ${c.name} (${nf0.format(c.cap)} €): ${ok} mesi su ${n}`),
     `Commissioni bancarie: ${nf2.format(st.fees)} €.`,
+    ...(() => { const tg = tagStats().filter((e) => e.items.some((t) => t.d.startsWith(String(st.y)))); return tg.length ? ["Spese per etichetta (viaggi e progetti):", ...tg.map((e) => `- ${e.name}: ${nf2.format(e.spent)} €`)] : []; })(),
     ...(st.big.length ? [`Prestiti ricevuti o estinti, esclusi dai totali: ${st.big.map((x) => `${x.n || catById(x.c).name} ${nf2.format(x.a)} €`).join("; ")}.`] : []),
     ...goalLines(),
   ];
@@ -1633,6 +1747,7 @@ function renderAll() {
   else if (S.view === "analisi") renderAnalisi();
   else if (S.view === "altro") renderAltro();
   else if (S.view === "anno") renderAnno();
+  else if (S.view === "etichette") renderTags();
 }
 
 /* ---------- movement sheet ---------- */
@@ -1662,6 +1777,7 @@ function openTx(t, preset) {
   $("#tx-amount").value = p.a != null ? nf2.format(Math.abs(p.a)) : "";
   $("#tx-date").value = p.d || todayISO(); syncDateChips();
   $("#tx-note").value = p.n || "";
+  S.txTags = [...(p.g || [])]; $("#tx-tag-new").value = ""; renderTxTags();
   $("#tx-person").value = (t && t.p) || ""; $("#people-list").replaceChildren(...peopleNames().map((n) => el("option", { value: n })));
   $("#tx-person-done").hidden = !(t && t.p && t.ok); if (t && t.p && t.ok) $("#tx-person-done").textContent = `✓ ${t.p} te li ha restituiti il ${fmtD(t.ok, true)}.`;
   $("#tx-delete").hidden = !t;
@@ -1679,6 +1795,7 @@ async function saveTx(e) {
   if (!S.txCat) { toast("Scegli una categoria."); return; }
   const rec = { i: S.tx ? S.tx.i : "n" + uid6(), d, a: round2(S.txKind === "in" ? Math.abs(v) : -Math.abs(v)), c: S.txCat, n: $("#tx-note").value.trim(), ...(S.tx && S.tx.k ? { k: S.tx.k } : {}) };
   if (S.tx && S.tx.k && rec.n && (rec.n !== S.tx.n || rec.c !== S.tx.c)) saveLearned([[S.tx.k, rec.n, rec.c, rec.a]]);
+  addTypedTags(); if (S.txTags.length) rec.g = S.txTags.slice(); else delete rec.g;
   const who = $("#tx-person").value.trim();
   if (who && !$("#tx-person-box").hidden) { rec.p = who; if (S.tx && S.tx.ok && norm(S.tx.p) === norm(who)) rec.ok = S.tx.ok; }
   const old = S.tx; closeTx();
@@ -1719,10 +1836,10 @@ async function quickSubmit(e) {
   const input = $("#quick"); const p = parseQuick(input.value);
   if (!p) return;
   input.blur();
-  if (p.amount == null || !Number.isFinite(p.amount) || p.amount === 0) { openTx(null, { n: p.note, d: p.date, c: p.c, kind: "out" }); input.value = ""; return; }
-  if (!p.c) { openTx(null, { n: p.note, d: p.date, a: p.amount }); input.value = ""; return; }
+  if (p.amount == null || !Number.isFinite(p.amount) || p.amount === 0) { openTx(null, { n: p.note, d: p.date, c: p.c, kind: "out", g: p.g }); input.value = ""; return; }
+  if (!p.c) { openTx(null, { n: p.note, d: p.date, a: p.amount, g: p.g }); input.value = ""; return; }
   input.value = "";
-  try { await addTx({ i: "n" + uid6(), d: p.date, a: round2(p.amount), c: p.c, n: p.note }); } catch (_) {}
+  try { await addTx({ i: "n" + uid6(), d: p.date, a: round2(p.amount), c: p.c, n: p.note, ...(p.g && p.g.length ? { g: p.g } : {}) }); } catch (_) {}
 }
 
 /* ---------- saldo check ---------- */
@@ -1816,13 +1933,13 @@ function validateData(d) {
   const months = {}; let n = 0;
   for (const [k, arr] of Object.entries(d.months)) {
     if (!/^\d{4}-\d{2}$/.test(k) || !Array.isArray(arr)) throw new Error(`Mese non valido nel file: ${k}`);
-    const clean = arr.filter((t) => t && typeof t.a === "number" && /^\d{4}-\d{2}-\d{2}$/.test(t.d || "")).map((t) => ({ i: String(t.i || "n" + uid6()), d: t.d, a: round2(t.a), c: String(t.c || "altro"), n: String(t.n || ""), ...(t.k ? { k: String(t.k) } : {}), ...(t.p ? { p: String(t.p) } : {}), ...(t.ok ? { ok: String(t.ok) } : {}) }));
+    const clean = arr.filter((t) => t && typeof t.a === "number" && /^\d{4}-\d{2}-\d{2}$/.test(t.d || "")).map((t) => ({ i: String(t.i || "n" + uid6()), d: t.d, a: round2(t.a), c: String(t.c || "altro"), n: String(t.n || ""), ...(t.k ? { k: String(t.k) } : {}), ...(t.p ? { p: String(t.p) } : {}), ...(t.ok ? { ok: String(t.ok) } : {}), ...(Array.isArray(t.g) && t.g.length ? { g: t.g.map(String) } : {}) }));
     if (clean.length) { months[k] = clean; n += clean.length; }
   }
   const cfg = {
     version: 1, startBalance: round2(Number(d.startBalance) || 0), startDate: d.startDate || null,
     categories: d.categories.map((c) => ({ id: String(c.id), name: String(c.name || c.id), emoji: String(c.emoji || "•"), hue: Number(c.hue) || 0, kind: ["in", "out", "any", "giro"].includes(c.kind) ? c.kind : "out", cap: Number(c.cap) > 0 ? Number(c.cap) : null, archived: !!c.archived })),
-    goals: Array.isArray(d.goals) ? d.goals : [], assets: Array.isArray(d.assets) ? d.assets : [], aliases: d.aliases && typeof d.aliases === "object" ? d.aliases : {}, ai: typeof d.ai === "string" ? d.ai : null, payday: Number(d.payday) >= 1 && Number(d.payday) <= 31 ? Number(d.payday) : null, payStart: !!d.payStart,
+    goals: Array.isArray(d.goals) ? d.goals : [], assets: Array.isArray(d.assets) ? d.assets : [], aliases: d.aliases && typeof d.aliases === "object" ? d.aliases : {}, tagMeta: d.tagMeta && typeof d.tagMeta === "object" ? d.tagMeta : {}, ai: typeof d.ai === "string" ? d.ai : null, payday: Number(d.payday) >= 1 && Number(d.payday) <= 31 ? Number(d.payday) : null, payStart: !!d.payStart,
     lastCheck: d.lastCheck && d.lastCheck.date ? d.lastCheck : null,
     notes: typeof d.notes === "string" ? d.notes : "",
     lastBackup: d.lastBackup || null, importedAt: new Date().toISOString(),
@@ -1853,7 +1970,7 @@ async function importFromFile(file, statusEl) {
 }
 function exportData() {
   const months = {}; for (const k of [...S.months.keys()].sort()) months[k] = S.months.get(k);
-  return { app: "le-mie-spese", format: 1, exportedAt: new Date().toISOString(), startBalance: S.cfg.startBalance, startDate: S.cfg.startDate, categories: S.cfg.categories, lastCheck: S.cfg.lastCheck || null, notes: S.cfg.notes || "", goals: S.cfg.goals || [], assets: S.cfg.assets || [], aliases: S.cfg.aliases || {}, ai: S.cfg.ai || null, payday: S.cfg.payday || null, payStart: !!S.cfg.payStart, months };
+  return { app: "le-mie-spese", format: 1, exportedAt: new Date().toISOString(), startBalance: S.cfg.startBalance, startDate: S.cfg.startDate, categories: S.cfg.categories, lastCheck: S.cfg.lastCheck || null, notes: S.cfg.notes || "", goals: S.cfg.goals || [], assets: S.cfg.assets || [], aliases: S.cfg.aliases || {}, tagMeta: S.cfg.tagMeta || {}, ai: S.cfg.ai || null, payday: S.cfg.payday || null, payStart: !!S.cfg.payStart, months };
 }
 async function backup() {
   if (!S.cfg) return;
@@ -2324,10 +2441,10 @@ async function shareFile(file, title) {
 const csvCell = (v) => { const s = String(v == null ? "" : v); return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 async function exportCsv(scope) {
   const list = (scope === "period" ? perTx(S.per) : allTx()).slice().sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
-  const rows = [["Data", "Tipo", "Categoria", "Importo", "Descrizione"]]; let n = 0;
+  const rows = [["Data", "Tipo", "Categoria", "Importo", "Descrizione", "Etichette"]]; let n = 0;
   for (const t of list) {
     const c = catById(t.c);
-    rows.push([`${t.d.slice(8)}/${t.d.slice(5, 7)}/${t.d.slice(0, 4)}`, c.kind === "giro" ? "Giroconto" : t.a >= 0 ? "Entrata" : "Spesa", c.name, t.a.toFixed(2).replace(".", ","), t.n || ""]); n++;
+    rows.push([`${t.d.slice(8)}/${t.d.slice(5, 7)}/${t.d.slice(0, 4)}`, c.kind === "giro" ? "Giroconto" : t.a >= 0 ? "Entrata" : "Spesa", c.name, t.a.toFixed(2).replace(".", ","), t.n || "", (t.g || []).join(", ")]); n++;
   }
   if (!n) { toast("Nessun movimento da esportare."); return; }
   const text = "﻿" + rows.map((r) => r.map(csvCell).join(";")).join("\r\n");
@@ -2809,7 +2926,7 @@ function setupSwipe() {
     const t = e.changedTouches[0]; const dx = t.clientX - sx, dy = t.clientY - sy;
     if (Date.now() - st > 700 || Math.abs(dx) < 70 || Math.abs(dy) > 50) return;
     if (sx < 28 && dx > 0) { openDrawer(); return; } // swipe from the left edge opens the menu
-    if (S.view === "altro" || S.view === "patrimonio" || S.view === "anno" || S.per.type === "all") return;
+    if (S.view === "altro" || S.view === "patrimonio" || S.view === "anno" || S.view === "etichette" || S.per.type === "all") return;
     setPer(stepPer(S.per, dx < 0 ? 1 : -1)); renderAll();
   }, { passive: true });
 }
@@ -2832,7 +2949,7 @@ function bind() {
     const tp = S.per.type; setPer(tp === "month" ? perMonth(d.slice(0, 7)) : tp === "year" ? perYear(Number(d.slice(0, 4))) : tp === "week" ? perWeek(d) : perDay(d));
     closeDrawer(); renderAll();
   });
-  for (const b of $$("#dnav .ditem")) b.addEventListener("click", () => { S.lf = null; closeDrawer(); if (b.dataset.bseg) S.bseg = b.dataset.bseg; if (location.hash === "#" + b.dataset.go) renderAll(); else location.hash = b.dataset.go; });
+  for (const b of $$("#dnav .ditem")) b.addEventListener("click", () => { S.lf = null; closeDrawer(); if (b.dataset.bseg) S.bseg = b.dataset.bseg; if (b.dataset.go === "etichette") S.tagSel = null; if (location.hash === "#" + b.dataset.go) renderAll(); else location.hash = b.dataset.go; });
   $("#btn-diff-help").addEventListener("click", renderDiffHelp);
   $("#btn-saldo").addEventListener("click", () => { renderSaldoExtra(); $("#check-panel").hidden = true; $("#btn-check").hidden = false; $("#saldo-sheet").hidden = false; });
   $("#home-out").addEventListener("click", () => openTx(null, { kind: "out" }));
@@ -2842,6 +2959,7 @@ function bind() {
   $("#fab-out").addEventListener("click", () => openTx(null, { kind: "out" }));
   $("#fab-in").addEventListener("click", () => openTx(null, { kind: "in" }));
   $("#tx-form").addEventListener("submit", saveTx);
+  $("#tx-tag-new").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addTypedTags(); renderTxTags(); } });
   $("#tx-close").addEventListener("click", closeTx);
   $("#tx-delete").addEventListener("click", () => { const t = S.tx; closeTx(); if (t) deleteTx(t); });
   $("#kind-out").addEventListener("click", () => setTxKind("out")); $("#kind-in").addEventListener("click", () => setTxKind("in"));
