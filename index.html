@@ -77,30 +77,29 @@
   --glass-b: rgba(255, 255, 255, 0.7); --glass-hi: rgba(255, 255, 255, 0.85); --glass-sh: 0 12px 34px rgba(70, 40, 110, 0.12);
   --spectrum: linear-gradient(90deg, rgba(255, 120, 170, 0) 6%, rgba(255, 120, 170, .9) 22%, rgba(255, 200, 90, .9) 38%, rgba(120, 230, 170, .9) 54%, rgba(90, 180, 255, .9) 70%, rgba(170, 120, 255, .9) 84%, rgba(170, 120, 255, 0) 96%);
   --shadow: var(--glass-sh); }
-:root[data-theme="vetro"][data-sky="alba"] { --sky1: #fbe3ea; --sky2: #f6cdbd; --sky3: #ddd0f6; --orb1: #ffb3c9; --orb2: #ffd0a6; --orb3: #c7b3ff;
+:root[data-theme="vetro"][data-sky="alba"] { --sky-img: url("sfondi/alba.jpg"); --sky-pos: 68% 50%; --sky1: #fbe3ea; --sky2: #f6cdbd; --sky3: #ddd0f6; --orb1: #ffb3c9; --orb2: #ffd0a6; --orb3: #c7b3ff;
   --hero-a: #a8577f; --hero-b: #c97a86; --hero-c: #8f78cf; --accent: #b0497a; --accent-soft: rgba(176, 73, 122, 0.12); }
-:root[data-theme="vetro"][data-sky="giorno"] { --sky1: #e6f2fb; --sky2: #cfe6f6; --sky3: #c7eeee; --orb1: #8cc8ff; --orb2: #bff1ee; --orb3: #ffffff;
+:root[data-theme="vetro"][data-sky="giorno"] { --sky-img: url("sfondi/giorno.jpg"); --sky-pos: 38% 45%; --sky1: #e6f2fb; --sky2: #cfe6f6; --sky3: #c7eeee; --orb1: #8cc8ff; --orb2: #bff1ee; --orb3: #ffffff;
   --hero-a: #1f64ad; --hero-b: #2f86cc; --hero-c: #1f9eae; --accent: #1b6fc0; --accent-soft: rgba(27, 111, 192, 0.12); }
-:root[data-theme="vetro"][data-sky="tramonto"] { --sky1: #fbe1c4; --sky2: #f5bd92; --sky3: #e0bde6; --orb1: #ffb26b; --orb2: #ff8a5c; --orb3: #b98af0;
+:root[data-theme="vetro"][data-sky="tramonto"] { --sky-img: url("sfondi/tramonto.jpg"); --sky-pos: 50% 55%; --sky1: #fbe1c4; --sky2: #f5bd92; --sky3: #e0bde6; --orb1: #ffb26b; --orb2: #ff8a5c; --orb3: #b98af0;
   --hero-a: #b9541f; --hero-b: #d77a30; --hero-c: #8346ad; --accent: #b8501a; --accent-soft: rgba(184, 80, 26, 0.12); }
-:root[data-theme="vetro"][data-sky="notte"] { --sky1: #05081c; --sky2: #0d1244; --sky3: #1b1157; --orb1: #3a4dff; --orb2: #7b3cff; --orb3: #1fb6ff;
+:root[data-theme="vetro"][data-sky="notte"] { --sky-img: url("sfondi/notte.jpg"); --sky-pos: 50% 50%; --sky1: #05081c; --sky2: #0d1244; --sky3: #1b1157; --orb1: #3a4dff; --orb2: #7b3cff; --orb3: #1fb6ff;
   --hero-a: #070b2c; --hero-b: #131a63; --hero-c: #2e1c86; --accent: #6f7dff; --accent-soft: rgba(111, 125, 255, 0.16); }
 :root[data-theme="vetro"][data-dark] { --ink: #eef0ff; --muted: #a4a8cc; --line: rgba(255, 255, 255, 0.12); --bg: rgba(255, 255, 255, 0.07); --surface: rgba(255, 255, 255, 0.07);
   --accent-ink: #0a0d2a; --pos: #4ee0a8; --neg: #ff7f98; --warn: #ffc25a; --ic-s: 55%; --ic-l: 26%; --voce-l: 82%;
   --glass-b: rgba(255, 255, 255, 0.14); --glass-hi: rgba(255, 255, 255, 0.16); --glass-sh: 0 14px 40px rgba(0, 0, 0, 0.45); color-scheme: dark; }
 :root[data-theme="vetro"][data-dark]:not([data-sky="notte"]) { --sky1: #0b0d22; --sky2: #15183a; --sky3: #221a44; --accent: #9aa6ff; }
 :root[data-theme="vetro"][data-dark][data-sky="notte"] { --accent: #8f9cff; }
-:root[data-theme="vetro"], :root[data-theme="vetro"] body { background: var(--sky2); }
-:root[data-theme="vetro"] body::before { content: ""; position: fixed; inset: -10%; z-index: -1; pointer-events: none; transition: opacity 1.2s;
-  background: radial-gradient(38% 30% at 82% 12%, color-mix(in srgb, var(--orb1) 75%, transparent), transparent 70%),
-    radial-gradient(42% 34% at 8% 46%, color-mix(in srgb, var(--orb2) 65%, transparent), transparent 70%),
-    radial-gradient(46% 36% at 78% 86%, color-mix(in srgb, var(--orb3) 60%, transparent), transparent 72%),
+:root[data-theme="vetro"] { background: var(--sky2); } :root[data-theme="vetro"] body { background: transparent; }
+:root[data-theme="vetro"] body::before { content: ""; position: fixed; inset: -6%; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, .18)), var(--sky-img) var(--sky-pos) / cover no-repeat,
     linear-gradient(170deg, var(--sky1) 0%, var(--sky2) 52%, var(--sky3) 100%);
-  filter: saturate(115%); animation: sky-drift 40s ease-in-out infinite alternate; }
-:root[data-theme="vetro"][data-dark] body::before { filter: saturate(120%) brightness(.9); }
+  animation: sky-drift 40s ease-in-out infinite alternate; }
+:root[data-theme="vetro"][data-dark] body::before { background: linear-gradient(180deg, rgba(4, 6, 24, .25), rgba(4, 6, 24, .05) 40%, rgba(4, 6, 24, .35)), var(--sky-img) var(--sky-pos) / cover no-repeat, linear-gradient(170deg, var(--sky1), var(--sky2) 52%, var(--sky3)); }
+:root[data-theme="vetro"][data-dark]:not([data-sky="notte"]) body::before { filter: brightness(.35) saturate(120%); }
 :root[data-theme="vetro"] body::after { content: ""; position: fixed; z-index: -1; pointer-events: none; width: 90vmax; height: 90vmax; left: -20vmax; top: 10vh; border-radius: 50%;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--orb1) 55%, transparent), color-mix(in srgb, var(--orb3) 25%, transparent) 55%, transparent);
-  filter: blur(30px); opacity: .75; animation: orb-wander 26s ease-in-out infinite alternate; }
+  filter: blur(30px); opacity: .45; mix-blend-mode: soft-light; animation: orb-wander 26s ease-in-out infinite alternate; }
 @keyframes orb-wander { 0% { transform: translate3d(0, 0, 0) scale(.8); } 33% { transform: translate3d(45vw, -12vh, 0) scale(1.05); } 66% { transform: translate3d(10vw, 30vh, 0) scale(.9); } 100% { transform: translate3d(55vw, 45vh, 0) scale(1.1); } }
 @keyframes sky-drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-3%, 2%, 0) scale(1.06); } }
 :root[data-theme="vetro"] .hero { background: linear-gradient(155deg, color-mix(in srgb, var(--hero-a) 88%, transparent), color-mix(in srgb, var(--hero-b) 80%, transparent) 58%, color-mix(in srgb, var(--hero-c) 82%, transparent));
@@ -149,6 +148,9 @@
 /* layout Atmosfere */
 .atm { display: flex; flex-direction: column; gap: 12px; }
 .atm-head { padding: 6px 4px 2px; }
+:root[data-theme="vetro"] .atm-head { text-shadow: 0 0 10px rgba(255, 255, 255, .95), 0 0 22px rgba(255, 255, 255, .8); }
+:root[data-theme="vetro"][data-dark] .atm-head { text-shadow: 0 0 10px rgba(0, 0, 20, .95), 0 0 22px rgba(0, 0, 20, .8); }
+:root[data-theme="vetro"] .atm-head .dt { color: var(--ink); opacity: .8; }
 .atm-head .ph { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 800; color: var(--accent); }
 .atm-head .gr { font-family: var(--font-display); font-weight: 700; font-size: 1.55rem; line-height: 1.15; margin-top: 2px; }
 .atm-head .dt { font-size: .85rem; color: var(--muted); }
@@ -812,7 +814,7 @@ details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font
         <div class="row wrap"><button id="btn-restore-yes" class="btn danger">Sostituisci tutti i dati</button><button id="btn-restore-no" class="btn">Annulla</button></div>
       </div>
       <div class="small muted">Il backup è un file JSON con tutto: movimenti, categorie, obiettivi, patrimonio e note. Il ripristino sostituisce tutti i dati.</div>
-      <div class="small muted">Prisma · versione 4.5</div>
+      <div class="small muted">Prisma · versione 4.6</div>
     </div>
   </section>
 </main>
