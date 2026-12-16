@@ -819,7 +819,7 @@ details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font
         <div class="row wrap"><button id="btn-restore-yes" class="btn danger">Sostituisci tutti i dati</button><button id="btn-restore-no" class="btn">Annulla</button></div>
       </div>
       <div class="small muted">Il backup è un file JSON con tutto: movimenti, categorie, obiettivi, patrimonio e note. Il ripristino sostituisce tutti i dati.</div>
-      <div class="small muted">Prisma · versione 4.7</div>
+      <div class="small muted">Prisma · versione 4.8</div>
     </div>
   </section>
 </main>
@@ -1634,7 +1634,7 @@ function renderHomeAlt() {
 function renderAtmos(D, openSaldo, checkTxt) {
   const sky = skyNow(); const [phName, hello, hours] = SKY[sky]; const t0 = todayISO();
   const now = new Date(); const dateTxt = now.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
-  const head = el("div", { class: "atm-head" }, el("div", { class: "ph", text: `${phName} · ${hours}` }), el("div", { class: "gr", text: hello }), el("div", { class: "dt", text: dateTxt }));
+  const head = el("div", { class: "atm-head" }, el("div", { class: "gr", text: hello }), el("div", { class: "dt", text: dateTxt }));
   const card = (...kids) => el("div", { class: "card" }, ...kids);
   const todayTx = allTx().filter((x) => x.d === t0).sort(byDateDesc);
   const todayOut = round2(todayTx.reduce((acc, x) => acc + spendOf(x), 0)); const todayIn = round2(todayTx.reduce((acc, x) => acc + (!isGiro(x) && x.a > 0 && catById(x.c).kind !== "out" ? x.a : 0), 0));
