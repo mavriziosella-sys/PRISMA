@@ -1,6 +1,6 @@
 // Prisma: keeps the app usable offline.
 // Serves the saved copy first, refreshes it in the background: a new version appears at the next launch.
-const CACHE = "prisma-v33";
+const CACHE = "prisma-v34";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./sfondi/alba.jpg", "./sfondi/giorno.jpg", "./sfondi/tramonto.jpg", "./sfondi/notte.jpg"];
 
 self.addEventListener("install", (e) => {

@@ -109,6 +109,11 @@
   -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid var(--glass-b); box-shadow: var(--glass-sh), inset 0 1px 0 var(--glass-hi); }
 :root[data-theme="vetro"][data-dark] :is(.card, .tile, .saldo, .quick, .tagcard, .atg, .themes button, .chipbtn, .btn) { background: linear-gradient(150deg, rgba(255, 255, 255, 0.10), transparent 40%), var(--surface); }
+:root[data-theme="vetro"] :is(#homegrid, .minimal) { border-radius: var(--rc); background: linear-gradient(150deg, var(--glass-hi), transparent 46%), var(--surface);
+  -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%); border: 1px solid var(--glass-b); box-shadow: var(--glass-sh), inset 0 1px 0 var(--glass-hi); }
+:root[data-theme="vetro"] #homegrid { padding: 10px 6px; }
+:root[data-theme="vetro"] .minimal { padding: 10px 18px 16px; }
+:root[data-theme="vetro"][data-dark] :is(#homegrid, .minimal) { background: linear-gradient(150deg, rgba(255, 255, 255, 0.10), transparent 40%), rgba(10, 12, 40, .45); }
 :root[data-theme="vetro"] :is(.card, .tile) { position: relative; overflow: hidden; animation: glass-in .55s cubic-bezier(.2, .8, .2, 1) both; }
 /* the prism touch: a thin band of dispersed light along the top edge */
 @property --iri { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
@@ -814,7 +819,7 @@ details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font
         <div class="row wrap"><button id="btn-restore-yes" class="btn danger">Sostituisci tutti i dati</button><button id="btn-restore-no" class="btn">Annulla</button></div>
       </div>
       <div class="small muted">Il backup è un file JSON con tutto: movimenti, categorie, obiettivi, patrimonio e note. Il ripristino sostituisce tutti i dati.</div>
-      <div class="small muted">Prisma · versione 4.6</div>
+      <div class="small muted">Prisma · versione 4.7</div>
     </div>
   </section>
 </main>
