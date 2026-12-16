@@ -7,7 +7,7 @@
 <meta name="description" content="Prisma: pianifica, risparmia, investi, spendi, monitora, analizza.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Prisma">
@@ -92,13 +92,13 @@ h2 { font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; mar
 .hbar { display: flex; align-items: center; gap: 10px; }
 .hbar .titles { flex: 1; min-width: 0; text-align: center; }
 .hbar .brand { font-size: 1.3rem; justify-content: center; }
-.hbar .brand .logo { width: 28px; height: 23px; }
+.hbar .brand .logo { width: 26px; height: 26px; border-radius: 7px; }
 .hbar .vt { font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.82; font-weight: 800; margin-top: 1px; }
 .hero-btn { position: relative; }
 .hero-btn .dot { position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: #ffcf4d; box-shadow: 0 0 0 2px var(--hero-b); }
 .hero-top { display: flex; align-items: center; justify-content: space-between; }
 .brand { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; line-height: 1.1; }
-.brand .logo { width: 34px; height: 28px; flex: none; }
+.brand .logo { width: 30px; height: 30px; flex: none; border-radius: 8px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); }
 .tagline { font-size: 0.66rem; letter-spacing: 0.02em; opacity: 0.85; margin-top: 3px; white-space: nowrap; }
 .tagline b { font-weight: 900; opacity: 1; }
 .meaning { display: grid; grid-template-columns: 34px 1fr; gap: 8px 10px; align-items: baseline; }
@@ -167,7 +167,7 @@ body.home #view-panoramica { flex: 1; min-height: 0; }
 @keyframes slidein { from { transform: translateX(-100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .drawer-panel { animation: none; } }
 .dhead { background: linear-gradient(155deg, var(--hero-a), var(--hero-b) 60%, var(--hero-c)); color: #fff; border-radius: 18px; padding: 12px 14px; }
-.dhead .brand { font-size: 1.3rem; } .dhead .brand .logo { width: 28px; height: 23px; }
+.dhead .brand { font-size: 1.3rem; } .dhead .brand .logo { width: 26px; height: 26px; border-radius: 7px; }
 .dsec { font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 800; margin-top: 4px; }
 .dper { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .dper button { border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 14px; padding: 11px 6px; font-weight: 700; font-size: 0.95rem; }
@@ -413,7 +413,7 @@ details.ded .need { font-size: 0.8rem; color: var(--muted); margin: 4px 0 6px; }
 details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font-size: 0.85rem; padding: 3px 0; }
 .lock { position: fixed; inset: 0; z-index: 100; background: linear-gradient(155deg, var(--hero-a), var(--hero-b) 60%, var(--hero-c)); color: #fff; display: flex; align-items: center; justify-content: center; padding: 24px; }
 .lock-in { width: min(340px, 100%); display: flex; flex-direction: column; gap: 14px; align-items: stretch; text-align: center; }
-.lock .brand { justify-content: center; font-size: 2rem; } .lock .brand .logo { width: 44px; height: 36px; }
+.lock .brand { justify-content: center; font-size: 2rem; } .lock .brand .logo { width: 56px; height: 56px; border-radius: 14px; }
 .lock .btn { background: #fff; color: var(--hero-a); border: 0; padding: 14px; font-size: 1rem; }
 .lock .btn.ghost { background: rgba(255, 255, 255, 0.16); color: #fff; }
 .lock input { background: rgba(255, 255, 255, 0.16) !important; color: #fff !important; border: 0 !important; text-align: center; letter-spacing: 0.3em; }
@@ -461,7 +461,7 @@ details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font
     <div class="hbar">
       <button class="hero-btn" id="btn-menu" aria-label="Menu: periodo e sezioni" hidden><svg class="i" viewBox="0 0 24 24"><path d="M3.5 5h17l-6.5 8v6l-4 2v-8z"/></svg><span class="dot" id="menu-dot" hidden></span></button>
       <div class="titles">
-        <div class="brand"><svg class="logo" viewBox="0 0 40 32" aria-hidden="true"><path d="M2 21 L13 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/><path d="M19 17 L36 9" stroke="#f0566b" stroke-width="2.6" stroke-linecap="round"/><path d="M19 17 L38 14" stroke="#f5a623" stroke-width="2.6" stroke-linecap="round"/><path d="M19 17 L37 19" stroke="#f0d246" stroke-width="2.6" stroke-linecap="round"/><path d="M19 17 L36 24" stroke="#2cc48c" stroke-width="2.6" stroke-linecap="round"/><path d="M14 3.5 Q15.5 1.5 17 3.5 L26 26 Q27 28.5 24.5 28.5 L6.5 28.5 Q4 28.5 5 26 Z" fill="#fff"/></svg>Prisma</div>
+        <div class="brand"><img class="logo" src="icon-192.png" alt="" aria-hidden="true">Prisma</div>
         <div class="vt" id="view-title"></div>
       </div>
       <button class="hero-btn" id="btn-search" aria-label="Cerca nei movimenti" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
@@ -705,7 +705,7 @@ details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font
         <div class="row wrap"><button id="btn-restore-yes" class="btn danger">Sostituisci tutti i dati</button><button id="btn-restore-no" class="btn">Annulla</button></div>
       </div>
       <div class="small muted">Il backup è un file JSON con tutto: movimenti, categorie, obiettivi, patrimonio e note. Il ripristino sostituisce tutti i dati.</div>
-      <div class="small muted">Prisma · versione 4.2</div>
+      <div class="small muted">Prisma · versione 4.3</div>
     </div>
   </section>
 </main>
@@ -823,7 +823,7 @@ details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font
 <div id="drawer" class="drawer" hidden>
   <nav class="drawer-panel" aria-label="Menu">
     <div class="dhead">
-      <div class="brand"><svg class="logo" viewBox="0 0 40 32" aria-hidden="true"><path d="M2 21 L13 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/><path d="M19 17 L36 9" stroke="#f0566b" stroke-width="2.6" stroke-linecap="round"/><path d="M19 17 L38 14" stroke="#f5a623" stroke-width="2.6" stroke-linecap="round"/><path d="M19 17 L37 19" stroke="#f0d246" stroke-width="2.6" stroke-linecap="round"/><path d="M19 17 L36 24" stroke="#2cc48c" stroke-width="2.6" stroke-linecap="round"/><path d="M14 3.5 Q15.5 1.5 17 3.5 L26 26 Q27 28.5 24.5 28.5 L6.5 28.5 Q4 28.5 5 26 Z" fill="#fff"/></svg>Prisma</div>
+      <div class="brand"><img class="logo" src="icon-192.png" alt="" aria-hidden="true">Prisma</div>
       <div class="tagline"><b>P</b>ianifica · <b>R</b>isparmia · <b>I</b>nvesti · <b>S</b>pendi · <b>M</b>onitora · <b>A</b>nalizza</div>
     </div>
     <div class="dsec">Periodo</div>
@@ -899,7 +899,7 @@ details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font
 <!-- lock screen -->
 <div id="lock" class="lock" hidden>
   <div class="lock-in">
-    <div class="brand"><svg class="logo" viewBox="0 0 40 32" aria-hidden="true"><path d="M2 21 L13 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/><path d="M19 17 L36 9" stroke="#f0566b" stroke-width="2.6" stroke-linecap="round"/><path d="M19 17 L38 14" stroke="#f5a623" stroke-width="2.6" stroke-linecap="round"/><path d="M19 17 L37 19" stroke="#f0d246" stroke-width="2.6" stroke-linecap="round"/><path d="M19 17 L36 24" stroke="#2cc48c" stroke-width="2.6" stroke-linecap="round"/><path d="M14 3.5 Q15.5 1.5 17 3.5 L26 26 Q27 28.5 24.5 28.5 L6.5 28.5 Q4 28.5 5 26 Z" fill="#fff"/></svg>Prisma</div>
+    <div class="brand"><img class="logo" src="icon-192.png" alt="" aria-hidden="true">Prisma</div>
     <div id="lock-title" style="opacity:.9">Prisma è bloccata</div>
     <button class="btn" id="lock-face" type="button">🔒 Sblocca con Face ID</button>
     <form id="lock-pin-form" autocomplete="off" style="display:flex;gap:8px"><input id="lock-pin" type="password" inputmode="numeric" maxlength="8" placeholder="oppure il PIN di Prisma" aria-label="PIN di Prisma"><button class="btn ghost" type="submit" style="padding:10px 16px">OK</button></form>
