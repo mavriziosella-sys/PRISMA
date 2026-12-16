@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Prisma">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#4f2bd9">
+<script>/* apply the chosen look before the page draws */ try { var L = JSON.parse(localStorage.getItem("prisma-look") || "{}"), R = document.documentElement; if (L.theme && L.theme !== "prisma") R.setAttribute("data-theme", L.theme); if (L.mode === "dark" || (L.mode !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) R.setAttribute("data-dark", ""); } catch (e) {}</script>
 <meta name="format-detection" content="telephone=no">
 <style>
 /* Violet gradient header that runs under the status bar, cards that overlap it,
@@ -42,15 +43,33 @@
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e0c16; --surface: #1a1726; --ink: #eeeaf8; --muted: #a29cba; --line: #2a2638;
-    --accent: #a78bfa; --accent-soft: #2a2245; --accent-ink: #160f33; --pos: #3fd39a; --neg: #ff7a8c; --warn: #f2b544;
-    --hero-a: #2b1a6b; --hero-b: #432597; --hero-c: #6136c4;
-    --shadow: 0 0 0 1px #262236; --ic-s: 45%; --ic-l: 24%; --seg-l: 64%; --voce-l: 78%;
-    color-scheme: dark;
-  }
+/* dark mode: set by the app (automatic, light or dark) */
+:root[data-dark] {
+  --bg: #0e0c16; --surface: #1a1726; --ink: #eeeaf8; --muted: #a29cba; --line: #2a2638;
+  --accent: #a78bfa; --accent-soft: #2a2245; --accent-ink: #160f33; --pos: #3fd39a; --neg: #ff7a8c; --warn: #f2b544;
+  --hero-a: #2b1a6b; --hero-b: #432597; --hero-c: #6136c4;
+  --shadow: 0 0 0 1px #262236; --ic-s: 45%; --ic-l: 24%; --seg-l: 64%; --voce-l: 78%;
+  color-scheme: dark;
 }
+/* themes: same app, different look */
+:root[data-theme="essenziale"]:not([data-dark]) { --bg: #f4f4f5; --surface: #ffffff; --ink: #111113; --muted: #6b6b73; --line: #e6e6ea; --accent: #111113; --accent-soft: #ececef; --accent-ink: #ffffff;
+  --hero-a: #111113; --hero-b: #1c1c20; --hero-c: #2a2a30; --shadow: 0 0 0 1px #e6e6ea; --ic-s: 0%; --ic-l: 94%; --seg-l: 55%; --voce-l: 30%; }
+:root[data-theme="essenziale"][data-dark] { --bg: #000000; --surface: #111113; --ink: #f2f2f4; --muted: #9a9aa3; --line: #232327; --accent: #f2f2f4; --accent-soft: #232327; --accent-ink: #000000;
+  --hero-a: #000000; --hero-b: #0b0b0d; --hero-c: #151518; --shadow: 0 0 0 1px #1d1d21; --ic-s: 0%; --ic-l: 17%; --voce-l: 80%; }
+:root[data-theme="essenziale"] { --font-display: system-ui, -apple-system, "Segoe UI", sans-serif; --rc: 16px; }
+:root[data-theme="private"]:not([data-dark]) { --bg: #f3f1ec; --surface: #fffdf8; --ink: #14213d; --muted: #6c7187; --line: #e7e2d6; --accent: #8a6d24; --accent-soft: #f1e9d2; --accent-ink: #ffffff;
+  --hero-a: #0b1a36; --hero-b: #13284f; --hero-c: #1d3768; --shadow: 0 6px 22px rgba(11, 26, 54, 0.07); --ic-s: 30%; --ic-l: 91%; --voce-l: 32%; }
+:root[data-theme="private"][data-dark] { --bg: #070d1a; --surface: #0f1a30; --ink: #efe9da; --muted: #a3a8b8; --line: #1d2a45; --accent: #d4b062; --accent-soft: #2a2615; --accent-ink: #0b1a36;
+  --hero-a: #050b17; --hero-b: #0b1a36; --hero-c: #13284f; --shadow: 0 0 0 1px #1a2540; --ic-s: 30%; --ic-l: 20%; --voce-l: 80%; }
+:root[data-theme="private"] { --font-display: ui-serif, "New York", Georgia, serif; --rc: 18px; }
+:root[data-theme="salvia"]:not([data-dark]) { --bg: #f2f5f1; --surface: #ffffff; --ink: #1b2a22; --muted: #66756c; --line: #e2e9e3; --accent: #2f6b4f; --accent-soft: #e3efe7; --accent-ink: #ffffff;
+  --hero-a: #1f4d3a; --hero-b: #2f6b4f; --hero-c: #4a8a68; --shadow: 0 6px 22px rgba(31, 77, 58, 0.07); --ic-s: 40%; --ic-l: 92%; }
+:root[data-theme="salvia"][data-dark] { --bg: #0c1410; --surface: #142019; --ink: #e6efe9; --muted: #9db0a4; --line: #22332a; --accent: #7cc79f; --accent-soft: #1d3327; --accent-ink: #0c1410;
+  --hero-a: #0f2a1f; --hero-b: #1f4d3a; --hero-c: #2f6b4f; --shadow: 0 0 0 1px #1c2b23; --ic-s: 40%; --ic-l: 19%; }
+:root[data-theme="oceano"]:not([data-dark]) { --bg: #f1f5fa; --surface: #ffffff; --ink: #0f2133; --muted: #607487; --line: #e1e9f2; --accent: #0a6cc9; --accent-soft: #e2effb; --accent-ink: #ffffff;
+  --hero-a: #063a73; --hero-b: #0a5fb0; --hero-c: #1b8be0; --shadow: 0 6px 22px rgba(6, 58, 115, 0.08); --ic-s: 60%; --ic-l: 93%; }
+:root[data-theme="oceano"][data-dark] { --bg: #07101c; --surface: #0e1b2c; --ink: #e5eef8; --muted: #98abc0; --line: #1b2c42; --accent: #5fb0ff; --accent-soft: #12304f; --accent-ink: #07101c;
+  --hero-a: #04203f; --hero-b: #063a73; --hero-c: #0a5fb0; --shadow: 0 0 0 1px #17283d; --ic-s: 50%; --ic-l: 20%; }
 [hidden] { display: none !important; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
@@ -162,7 +181,7 @@ body.home #view-panoramica { flex: 1; min-height: 0; }
 /* ---------- layout ---------- */
 main.app { position: relative; max-width: 560px; margin: 12px auto 0; padding: 0 16px calc(122px + env(safe-area-inset-bottom)); }
 section.view { display: flex; flex-direction: column; gap: 14px; }
-.card { background: var(--surface); border-radius: 24px; box-shadow: var(--shadow); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--surface); border-radius: var(--rc, 24px); box-shadow: var(--shadow); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
 .row { display: flex; align-items: center; gap: 10px; }
 .row.between { justify-content: space-between; }
 .wrap { flex-wrap: wrap; }
@@ -333,6 +352,11 @@ label.field, div.field { display: flex; flex-direction: column; gap: 6px; }
 .probrow { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .probrow input { width: 22px; height: 22px; accent-color: var(--accent); }
 .probrow .t2 { white-space: normal; }
+.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.themes button { border: 2px solid var(--line); background: var(--surface); border-radius: 16px; padding: 6px 6px 8px; color: var(--ink); font-weight: 700; font-size: 0.8rem; display: flex; flex-direction: column; gap: 6px; }
+.themes button[aria-pressed="true"] { border-color: var(--accent); }
+.themes .sw { height: 46px; border-radius: 11px; display: flex; align-items: flex-end; padding: 6px; gap: 4px; }
+.themes .sw i { width: 14px; height: 14px; border-radius: 50%; display: block; }
 .chipbtn.tag[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .tx .t2 .tg { color: var(--accent); font-weight: 700; }
 .tagcard { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; border: 0; background: var(--surface); box-shadow: var(--shadow); border-radius: 22px; padding: 14px 16px; text-align: left; color: var(--ink); width: 100%; }
@@ -594,6 +618,12 @@ details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font
       </div>
     </div>
     <div class="card">
+      <h2>Aspetto</h2>
+      <div class="small muted">Stesse funzioni, stile diverso. Si cambia quando vuoi.</div>
+      <div class="themes" id="theme-pick"></div>
+      <div class="seg" role="group" aria-label="Chiaro o scuro" id="mode-pick"><button type="button" data-mode="auto">Automatico</button><button type="button" data-mode="light">Chiaro</button><button type="button" data-mode="dark">Scuro</button></div>
+    </div>
+    <div class="card">
       <h2>Stipendio</h2>
       <div class="small muted" id="pay-info">Se il tuo mese di spesa va da stipendio a stipendio, scrivi il giorno in cui arriva.</div>
       <div class="row"><label class="field" for="pay-day" style="flex:1"><span>Giorno dello stipendio (vuoto = mese di calendario)</span><input id="pay-day" inputmode="numeric" maxlength="2" placeholder="es. 27"></label><button id="btn-pay-save" class="btn" type="button" style="align-self:flex-end">Salva</button></div>
@@ -634,7 +664,7 @@ details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font
         <div class="row wrap"><button id="btn-restore-yes" class="btn danger">Sostituisci tutti i dati</button><button id="btn-restore-no" class="btn">Annulla</button></div>
       </div>
       <div class="small muted">Il backup è un file JSON con tutto: movimenti, categorie, obiettivi, patrimonio e note. Il ripristino sostituisce tutti i dati.</div>
-      <div class="small muted">Prisma · versione 4.0</div>
+      <div class="small muted">Prisma · versione 4.1</div>
     </div>
   </section>
 </main>
@@ -1717,6 +1747,7 @@ async function savePayday() {
   try { const c = { ...S.cfg, payday: n || null }; if (!n) c.payStart = false; await writeCfg(c); if (n && S.per.type === "month") { setPer(perPay(todayISO())); renderAll(); } toast(n ? `Mese da stipendio a stipendio: dal ${n}.` : "Torno al mese di calendario."); } catch (_) {}
 }
 function renderAltro() {
+  renderLookCard();
   renderPayCard();
   renderLockCard();
   const groups = [["Spese", (c) => !c.archived && c.kind === "out"], ["Entrate", (c) => !c.archived && c.kind === "in"], ["Entrambe", (c) => !c.archived && c.kind === "any"], ["Giroconti (non contano come spese)", (c) => !c.archived && c.kind === "giro"], ["Archiviate", (c) => c.archived]];
@@ -1939,7 +1970,7 @@ function validateData(d) {
   const cfg = {
     version: 1, startBalance: round2(Number(d.startBalance) || 0), startDate: d.startDate || null,
     categories: d.categories.map((c) => ({ id: String(c.id), name: String(c.name || c.id), emoji: String(c.emoji || "•"), hue: Number(c.hue) || 0, kind: ["in", "out", "any", "giro"].includes(c.kind) ? c.kind : "out", cap: Number(c.cap) > 0 ? Number(c.cap) : null, archived: !!c.archived })),
-    goals: Array.isArray(d.goals) ? d.goals : [], assets: Array.isArray(d.assets) ? d.assets : [], aliases: d.aliases && typeof d.aliases === "object" ? d.aliases : {}, tagMeta: d.tagMeta && typeof d.tagMeta === "object" ? d.tagMeta : {}, ai: typeof d.ai === "string" ? d.ai : null, payday: Number(d.payday) >= 1 && Number(d.payday) <= 31 ? Number(d.payday) : null, payStart: !!d.payStart,
+    goals: Array.isArray(d.goals) ? d.goals : [], assets: Array.isArray(d.assets) ? d.assets : [], aliases: d.aliases && typeof d.aliases === "object" ? d.aliases : {}, tagMeta: d.tagMeta && typeof d.tagMeta === "object" ? d.tagMeta : {}, theme: typeof d.theme === "string" ? d.theme : null, mode: typeof d.mode === "string" ? d.mode : null, ai: typeof d.ai === "string" ? d.ai : null, payday: Number(d.payday) >= 1 && Number(d.payday) <= 31 ? Number(d.payday) : null, payStart: !!d.payStart,
     lastCheck: d.lastCheck && d.lastCheck.date ? d.lastCheck : null,
     notes: typeof d.notes === "string" ? d.notes : "",
     lastBackup: d.lastBackup || null, importedAt: new Date().toISOString(),
@@ -1956,7 +1987,7 @@ async function applyData(parsed) {
   const entries = [["cfg", parsed.cfg], ...Object.entries(parsed.months).map(([k, arr]) => ["m-" + k, { tx: arr }])];
   await queueWrite(() => IDB.replaceAll(entries));
   S.cfg = parsed.cfg; S.months = new Map(Object.entries(parsed.months)); S.index = null; S.sel = null;
-  askPersist(); renderAll();
+  askPersist(); applyLook(); renderAll();
 }
 async function readJsonFile(file) {
   const text = await file.text();
@@ -1970,7 +2001,7 @@ async function importFromFile(file, statusEl) {
 }
 function exportData() {
   const months = {}; for (const k of [...S.months.keys()].sort()) months[k] = S.months.get(k);
-  return { app: "le-mie-spese", format: 1, exportedAt: new Date().toISOString(), startBalance: S.cfg.startBalance, startDate: S.cfg.startDate, categories: S.cfg.categories, lastCheck: S.cfg.lastCheck || null, notes: S.cfg.notes || "", goals: S.cfg.goals || [], assets: S.cfg.assets || [], aliases: S.cfg.aliases || {}, tagMeta: S.cfg.tagMeta || {}, ai: S.cfg.ai || null, payday: S.cfg.payday || null, payStart: !!S.cfg.payStart, months };
+  return { app: "le-mie-spese", format: 1, exportedAt: new Date().toISOString(), startBalance: S.cfg.startBalance, startDate: S.cfg.startDate, categories: S.cfg.categories, lastCheck: S.cfg.lastCheck || null, notes: S.cfg.notes || "", goals: S.cfg.goals || [], assets: S.cfg.assets || [], aliases: S.cfg.aliases || {}, tagMeta: S.cfg.tagMeta || {}, theme: S.cfg.theme || null, mode: S.cfg.mode || null, ai: S.cfg.ai || null, payday: S.cfg.payday || null, payStart: !!S.cfg.payStart, months };
 }
 async function backup() {
   if (!S.cfg) return;
@@ -3093,6 +3124,8 @@ function setupLock() {
   $("#lock-pin-form").addEventListener("submit", pinUnlock);
   $("#lock-cancel").addEventListener("click", () => { LK.after = null; LK.locked = false; $("#lock").hidden = true; });
   $("#btn-pay-save").addEventListener("click", savePayday);
+  for (const b of $$("#mode-pick button")) b.addEventListener("click", async () => { try { await writeCfg({ ...S.cfg, mode: b.dataset.mode }); applyLook(); } catch (_) {} });
+  if (darkMQ) { const f = () => applyLook(); if (darkMQ.addEventListener) darkMQ.addEventListener("change", f); else if (darkMQ.addListener) darkMQ.addListener(f); }
   $("#pay-default").addEventListener("change", async (e) => { try { await writeCfg({ ...S.cfg, payStart: e.target.checked }); } catch (_) {} });
   $("#btn-lock-on").addEventListener("click", () => { $("#lock-setup").hidden = false; $("#lock-new-pin").focus(); });
   $("#btn-lock-confirm").addEventListener("click", enableLock);
@@ -3122,6 +3155,26 @@ async function migrate() {
   } catch (_) {}
 }
 
+/* ---------- look: theme and light/dark ---------- */
+const THEMES = [["prisma", "Prisma", "#4f2bd9", "#a66bf7", "#6236e8", "#f5f3fb"], ["essenziale", "Essenziale", "#111113", "#2a2a30", "#111113", "#f4f4f5"],
+  ["private", "Private", "#0b1a36", "#1d3768", "#c9a64a", "#f3f1ec"], ["salvia", "Salvia", "#1f4d3a", "#4a8a68", "#2f6b4f", "#f2f5f1"], ["oceano", "Oceano", "#063a73", "#1b8be0", "#0a6cc9", "#f1f5fa"]];
+const look = () => ({ theme: (S.cfg && S.cfg.theme) || "prisma", mode: (S.cfg && S.cfg.mode) || "auto" });
+const darkMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+function applyLook() {
+  const L = look(); const R = document.documentElement;
+  if (L.theme === "prisma") R.removeAttribute("data-theme"); else R.setAttribute("data-theme", L.theme);
+  const dark = L.mode === "dark" || (L.mode === "auto" && darkMQ && darkMQ.matches);
+  if (dark) R.setAttribute("data-dark", ""); else R.removeAttribute("data-dark");
+  const meta = $('meta[name="theme-color"]'); if (meta) meta.setAttribute("content", getComputedStyle(R).getPropertyValue("--hero-a").trim() || "#4f2bd9");
+  try { localStorage.setItem("prisma-look", JSON.stringify(L)); } catch (_) {}
+}
+function renderLookCard() {
+  const L = look();
+  $("#theme-pick").replaceChildren(...THEMES.map(([id, name, a, b, acc, bg]) => el("button", { type: "button", "aria-pressed": String(L.theme === id), onclick: async () => { try { await writeCfg({ ...S.cfg, theme: id }); applyLook(); } catch (_) {} } },
+    el("span", { class: "sw", style: `background:linear-gradient(155deg, ${a}, ${b})` }, el("i", { style: `background:${acc};box-shadow:0 0 0 2px ${bg}` }), el("i", { style: `background:${bg}` })), name)));
+  for (const b of $$("#mode-pick button")) b.setAttribute("aria-pressed", String(b.dataset.mode === L.mode));
+}
+
 /* ---------- boot ---------- */
 async function boot() {
   bind(); route(); window.addEventListener("hashchange", route);
@@ -3138,7 +3191,7 @@ async function boot() {
   } catch (e) {
     banner("Non riesco ad aprire l'archivio dei dati su questo telefono. Se stai navigando in modalità privata, aprila normalmente.");
   }
-  S.loaded = true; setupLock(); await migrate();
+  S.loaded = true; setupLock(); await migrate(); applyLook();
   if (payday() && S.cfg.payStart) setPer(perPay(todayISO()));
   if (lockCfg()) { showLock(); faceUnlock(true); }
   renderAll();
