@@ -357,6 +357,43 @@ label.field, div.field { display: flex; flex-direction: column; gap: 6px; }
 .themes button[aria-pressed="true"] { border-color: var(--accent); }
 .themes .sw { height: 46px; border-radius: 11px; display: flex; align-items: flex-end; padding: 6px; gap: 4px; }
 .themes .sw i { width: 14px; height: 14px; border-radius: 50%; display: block; }
+.themes.lay .sw { background: var(--bg); border: 1px solid var(--line); flex-direction: column; align-items: stretch; justify-content: center; gap: 3px; padding: 6px 8px; }
+.themes.lay .sw b { display: block; height: 5px; border-radius: 3px; background: var(--muted); opacity: 0.45; }
+.themes.lay .sw b.a { background: var(--accent); opacity: 1; }
+/* icons */
+.ic.ln svg { width: 54%; height: 54%; fill: none; stroke: hsl(var(--h, 260) 52% var(--voce-l)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ic.ln svg .f { fill: hsl(var(--h, 260) 52% var(--voce-l)); stroke: none; }
+.ic.ini { font-family: var(--font-display); font-weight: 800; color: hsl(var(--h, 260) 52% var(--voce-l)); font-size: 1.05rem; }
+.bub .ic.ini { font-size: min(1.15rem, calc(var(--cell) * 0.22)); }
+/* alternative home layouts */
+#view-panoramica.alt #quick-form { order: -1; }
+#view-panoramica.alt { gap: 14px !important; }
+.balhero { background: linear-gradient(155deg, var(--hero-a), var(--hero-b) 60%, var(--hero-c)); color: #fff; border-radius: var(--rc, 24px); padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+.balhero .k { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85; font-weight: 800; }
+.balhero .v { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.1rem, 10vw, 2.6rem); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.balhero .s { font-size: 0.85rem; opacity: 0.9; }
+.balhero .acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+.balhero .acts button { border: 0; border-radius: 14px; padding: 10px 6px; font-weight: 700; background: rgba(255, 255, 255, 0.16); color: #fff; }
+.hrow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.hrow .big { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile { background: var(--surface); box-shadow: var(--shadow); border-radius: var(--rc, 22px); padding: 14px; border: 0; text-align: left; color: var(--ink); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tile.w2 { grid-column: 1 / -1; }
+.tile .k { font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+.tile .v { font-family: var(--font-display); font-weight: 800; font-size: 1.45rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile.w2 .v { font-size: 2rem; }
+.tile .s { font-size: 0.8rem; color: var(--muted); }
+.tile .bar { margin: 4px 0 0; }
+.minimal { display: flex; flex-direction: column; gap: 6px; padding: 8px 4px 0; }
+.minimal .k { font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-top: 14px; }
+.minimal .huge { font-family: var(--font-display); font-weight: 300; font-size: clamp(2.8rem, 15vw, 3.6rem); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1; border: 0; background: none; color: var(--ink); text-align: left; padding: 0; }
+.minimal .mid { font-family: var(--font-display); font-weight: 400; font-size: 2rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.minimal .sub { font-size: 0.9rem; color: var(--muted); }
+.minimal hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0 0; width: 100%; }
+.mrow { display: flex; align-items: baseline; gap: 8px; border: 0; background: none; color: var(--ink); padding: 8px 0; font-size: 1.02rem; text-align: left; width: 100%; }
+.mrow .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mrow .lead { flex: 1; border-bottom: 1px dotted var(--muted); opacity: 0.5; transform: translateY(-4px); min-width: 20px; }
+.mrow .amt { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
 .chipbtn.tag[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .tx .t2 .tg { color: var(--accent); font-weight: 700; }
 .tagcard { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; border: 0; background: var(--surface); box-shadow: var(--shadow); border-radius: 22px; padding: 14px 16px; text-align: left; color: var(--ink); width: 100%; }
@@ -464,6 +501,7 @@ details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font
   <!-- panoramica: one screen -->
   <section id="view-panoramica" class="view home" hidden>
     <div class="homegrid" id="homegrid"></div>
+    <div id="homealt" hidden></div>
     <form class="quick" id="quick-form" autocomplete="off">
       <input id="quick" type="text" enterkeyhint="done" autocapitalize="sentences" aria-label="Scrivi un movimento" placeholder="Scrivi: caffè 1,50 · ieri benzina 60">
       <button type="submit" aria-label="Aggiungi"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -621,6 +659,9 @@ details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font
       <h2>Aspetto</h2>
       <div class="small muted">Stesse funzioni, stile diverso. Si cambia quando vuoi.</div>
       <div class="themes" id="theme-pick"></div>
+      <div class="field"><span>Schermata principale</span><div class="themes lay" id="layout-pick"></div></div>
+      <div class="field"><span>Icone delle categorie</span><div class="seg" role="group" aria-label="Icone" id="icons-pick"><button type="button" data-icons="emoji">Emoji</button><button type="button" data-icons="linea">A linea</button><button type="button" data-icons="iniziali">Iniziali</button></div></div>
+      <div class="field"><span>Chiaro o scuro</span></div>
       <div class="seg" role="group" aria-label="Chiaro o scuro" id="mode-pick"><button type="button" data-mode="auto">Automatico</button><button type="button" data-mode="light">Chiaro</button><button type="button" data-mode="dark">Scuro</button></div>
     </div>
     <div class="card">
@@ -664,7 +705,7 @@ details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font
         <div class="row wrap"><button id="btn-restore-yes" class="btn danger">Sostituisci tutti i dati</button><button id="btn-restore-no" class="btn">Annulla</button></div>
       </div>
       <div class="small muted">Il backup è un file JSON con tutto: movimenti, categorie, obiettivi, patrimonio e note. Il ripristino sostituisce tutti i dati.</div>
-      <div class="small muted">Prisma · versione 4.1</div>
+      <div class="small muted">Prisma · versione 4.2</div>
     </div>
   </section>
 </main>
@@ -1066,7 +1107,64 @@ function catSpend(keys, inclBig) {
   }
   return { m, excluded };
 }
-const icon = (c, extra) => el("span", { class: "ic" + (extra ? " " + extra : ""), style: `--h:${c.hue}`, "aria-hidden": "true", text: c.emoji || "•" });
+/* category icons: emoji, line drawings or initials */
+const LN = {
+  cart: '<path d="M3 4h2l2.4 11h10.2l2-8H6.2"/><circle class="f" cx="9" cy="20" r="1.4"/><circle class="f" cx="17" cy="20" r="1.4"/>',
+  food: '<path d="M7 3v18M5 3v5a2 2 0 0 0 4 0V3M17 21V3c-2.5 1-4 4-4 8h4"/>',
+  fuel: '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10M14 7l3 2v8a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
+  car: '<path d="M3 16v-4l2-5h14l2 5v4zM3 12h18M5 16v3M19 16v3"/><circle class="f" cx="7.5" cy="14" r="1.1"/><circle class="f" cx="16.5" cy="14" r="1.1"/>',
+  bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+  bank: '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
+  home: '<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>',
+  leaf: '<path d="M5 19C5 10 11 5 20 5c0 9-5 15-14 14zM5 19l8-8"/>',
+  box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',
+  shirt: '<path d="M8 3l4 2 4-2 5 4-3 3-2-1v12H8V9l-2 1-3-3z"/>',
+  play: '<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 21h8M10.5 9l4 2.5-4 2.5z"/>',
+  spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
+  child: '<circle cx="12" cy="13" r="7"/><path d="M12 6c0-2 1.2-3 3-3M9.5 15.5c1.4 1 3.6 1 5 0"/><circle class="f" cx="9.5" cy="12" r="1"/><circle class="f" cx="14.5" cy="12" r="1"/>',
+  pill: '<path d="M10.5 3.5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7zM7 10l7 7"/>',
+  paw: '<path d="M12 13c-3 0-5 3-5 5 0 1.6 1.6 2 2.8 1.5S11 19 12 19s1.6.1 2.2.5 2.8.1 2.8-1.5c0-2-2-5-5-5z"/><circle cx="8.5" cy="7.5" r="1.6"/><circle cx="15.5" cy="7.5" r="1.6"/><circle cx="5" cy="11.5" r="1.5"/><circle cx="19" cy="11.5" r="1.5"/>',
+  gift: '<path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C10 5 6 5 6 7.5S12 9 12 9s6-.5 6-1.5S14 5 12 9"/>',
+  plane: '<path d="M21 3L3 10.5l7 2.5 2.5 7zM10 13L21 3"/>',
+  game: '<path d="M6 9h12a4 4 0 0 1 4 4v1a3 3 0 0 1-5.4 1.8L15 14H9l-1.6 1.8A3 3 0 0 1 2 14v-1a4 4 0 0 1 4-4zM7 11v3M5.5 12.5h3"/><circle class="f" cx="16" cy="11.5" r="1"/><circle class="f" cx="18" cy="13.5" r="1"/>',
+  wallet: '<path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4"/><circle class="f" cx="16.5" cy="13.5" r="1.2"/>',
+  people: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/>',
+  pct: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+  trend: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+  card: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  dots: '<circle class="f" cx="6" cy="12" r="1.6"/><circle class="f" cx="12" cy="12" r="1.6"/><circle class="f" cx="18" cy="12" r="1.6"/>',
+  work: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V5h8v3M3 13h18"/>',
+  coins: '<circle cx="9" cy="9" r="6"/><path d="M15.5 9.3A6 6 0 1 1 9.3 15.5"/>',
+  back: '<path d="M20 11A8 8 0 0 0 5 7L3 9M3 4v5h5M4 13a8 8 0 0 0 15 4l2-2M21 20v-5h-5"/>',
+  tag: '<path d="M3 12V3h9l9 9-9 9z"/><circle class="f" cx="7.5" cy="7.5" r="1.3"/>',
+  piggy: '<path d="M5 11a7 6 0 0 1 13-2h2v4l-2 1-1 3h-3v-2h-4v2H7l-1-3a6 6 0 0 1-1-3zM9 6.5C9 5 10 4 11.5 4"/><circle class="f" cx="15" cy="10" r="1"/>',
+  scale: '<path d="M12 3v18M7 21h10M4 7h16M4 7l-3 6a3 3 0 0 0 6 0zM20 7l-3 6a3 3 0 0 0 6 0z"/>',
+  heart: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',
+  receipt: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4"/>',
+  swap: '<path d="M7 7h13l-3-3M17 17H4l3 3"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle class="f" cx="12" cy="12" r="1.2"/>',
+  umbrella: '<path d="M3 12a9 9 0 0 1 18 0zM12 12v6a2 2 0 0 0 4 0M12 3v1"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+};
+const LN_BY_ID = { spesa: "cart", risto: "food", carbur: "fuel", auto: "car", utenze: "bolt", tel: "phone", rate: "bank", casa: "home", giardino: "leaf", shop: "box", vestiti: "shirt", abbon: "play", ai: "spark",
+  figlio: "child", salute: "pill", animali: "paw", regali: "gift", viaggi: "plane", svago: "game", satispay: "wallet", terzi: "people", banca: "pct", invest: "trend", carta23: "card", altro: "dots",
+  stip: "work", assegno: "coins", nido: "child", rimb: "back", rimbterzi: "back", famiglia: "people", vendite: "tag", prestiti: "bank", risparmi: "piggy", rettifiche: "scale", donazioni: "heart", fisco: "receipt", giro: "swap", entrate: "coins" };
+const LN_BY_NAME = [[/spesa|super|aliment/, "cart"], [/ristor|bar|pizza|cena/, "food"], [/benzin|carbur/, "fuel"], [/auto|moto/, "car"], [/bollett|luce|gas|utenz/, "bolt"], [/telefon/, "phone"], [/mutuo|prestit|banca|rata/, "bank"],
+  [/casa|lavori|arredo/, "home"], [/giardin|piante/, "leaf"], [/shop|amazon|online/, "box"], [/vestit|abbigl/, "shirt"], [/abbonam|stream/, "play"], [/figli|bimb|asilo|nido/, "child"], [/salute|farmac|medic/, "pill"],
+  [/animal|gatt|cane/, "paw"], [/regal|natale/, "gift"], [/viagg|vacanz|gita/, "plane"], [/svago|gioc/, "game"], [/stipend|lavoro/, "work"], [/investim/, "trend"], [/risparm|giroconto/, "piggy"], [/donaz/, "heart"],
+  [/tasse|fisco|730/, "receipt"], [/emergen/, "umbrella"], [/fotovolt|solare/, "sun"], [/carta/, "card"]];
+const iconStyle = () => (S.cfg && S.cfg.icons) || "emoji";
+const ej = (c) => (iconStyle() === "emoji" && c.emoji ? c.emoji + " " : "");
+function icon(c, extra) {
+  const st = iconStyle(); const cls = "ic" + (extra ? " " + extra : "");
+  if (st === "iniziali") return el("span", { class: cls + " ini", style: `--h:${c.hue}`, "aria-hidden": "true", text: ((String(c.name || "").match(/[A-Za-zÀ-ÿ0-9]/) || ["•"])[0]).toUpperCase() });
+  if (st === "linea") {
+    const n = norm(c.name); const key = LN_BY_ID[c.id] || (LN_BY_NAME.find(([re]) => re.test(n)) || [])[1] || (c.kind ? "dots" : "target");
+    const sp = el("span", { class: cls + " ln", style: `--h:${c.hue}`, "aria-hidden": "true" }); sp.innerHTML = `<svg viewBox="0 0 24 24">${LN[key]}</svg>`; return sp;
+  }
+  return el("span", { class: cls, style: `--h:${c.hue}`, "aria-hidden": "true", text: c.emoji || "•" });
+}
 
 /* ---------- category guess from your own history ---------- */
 function buildIndex() {
@@ -1161,8 +1259,10 @@ function showView() {
   $("#view-title").textContent = ready ? VIEW_TITLES[S.view] : "";
   $("#monthpill").hidden = !ready || S.view === "altro" || S.view === "patrimonio" || S.view === "anno" || S.view === "etichette";
   $("#hero-hint").hidden = !needSetup;
-  $("#fabs").hidden = !ready || S.view !== "lista";
-  document.body.classList.toggle("home", ready && S.view === "panoramica");
+  const alt = layout() !== "anello";
+  $("#fabs").hidden = !ready || !(S.view === "lista" || (S.view === "panoramica" && alt && layout() !== "banca"));
+  document.body.classList.toggle("home", ready && S.view === "panoramica" && !alt);
+  $("#view-panoramica").classList.toggle("alt", alt); $("#homegrid").hidden = alt; $(".homebar").hidden = alt; $("#homealt").hidden = !alt;
   syncHeaderH();
 }
 
@@ -1247,7 +1347,7 @@ function renderHome() {
     }
     const cat = catById(c);
     cells.push(el("button", { class: "bub" + (v > 0 ? "" : " zero"), type: "button", style: `grid-row:${r};grid-column:${col};--h:${cat.hue}`, "aria-label": `${cat.name}: ${eur(v)}. Tocca per vedere le spese.`, onclick: () => openCatList(c) },
-      el("span", { class: "ic", text: cat.emoji || "•" }), el("span", { class: "amt", text: eur0(v) }), el("span", { class: "nm", text: cat.name })));
+      icon(cat), el("span", { class: "amt", text: eur0(v) }), el("span", { class: "nm", text: cat.name })));
   });
   $("#homegrid").replaceChildren(...cells);
 }
@@ -1347,7 +1447,74 @@ function renderBalance() {
   if (show) $("#backup-nudge-text").textContent = days == null ? "Non hai ancora fatto un backup dei dati." : `Ultimo backup ${days} giorni fa.`;
   $("#checkup-title").textContent = `Check-up ${perOf(S.per)} con l'AI`;
 }
-function renderPanoramica() { renderHome(); }
+const layout = () => (S.cfg && ["anello", "banca", "riquadri", "minimal"].includes(S.cfg.layout) ? S.cfg.layout : "anello");
+function renderPanoramica() { if (layout() === "anello") renderHome(); else renderHomeAlt(); }
+function homeData() {
+  const P = S.per; const t = perTotals(P); const m = perCatSpend(P, false).m;
+  const rows = [...m].filter(([, v]) => v > 0.5).sort((a, b) => b[1] - a[1]); const spent = rows.reduce((acc, [, v]) => acc + v, 0);
+  const prevM = perCatSpend(stepPer(P, -1), false).m; const prevSpent = P.type === "all" ? 0 : [...prevM.values()].reduce((acc, v) => acc + v, 0);
+  const f = forecast(); const lc = S.cfg.lastCheck; const ok = lc && lc.date && Math.abs(Number(lc.diff) || 0) < 0.005;
+  const net = perNetByCat(P); const fct = capFactor(P); let capS = 0, capT = 0;
+  for (const c of cats().filter((x) => !x.archived && Number(x.cap) > 0)) { capS += Math.max(0, net.get(c.id) || 0); capT += Number(c.cap) * fct; }
+  const owed = round2(owedGroups().reduce((acc, g) => acc + g.total, 0));
+  const recent = allTx().filter((x) => x.d <= todayISO()).sort(byDateDesc).slice(0, 6);
+  return { P, t, rows, spent, prevSpent, f, ok, lc, capS, capT, owed, recent, when: payday() ? `il ${fmtD(f.cyc.end)}` : "a fine mese" };
+}
+function catBars(rows, n, total) {
+  const mx = rows.length ? rows[0][1] : 1;
+  return rows.slice(0, n).map(([c, v]) => { const cat = catById(c);
+    return el("button", { class: "lrow", type: "button", onclick: () => openCatList(c) }, icon(cat),
+      el("span", { style: "min-width:0" }, el("div", { class: "nm", text: cat.name }), el("div", { class: "mini" }, el("i", { style: `--h:${cat.hue};width:${((v / mx) * 100).toFixed(1)}%` }))),
+      el("span", { class: "rt" }, el("b", { text: eur0(v) }), el("span", { text: `${total ? Math.round((v / total) * 100) : 0}%` }))); });
+}
+function renderHomeAlt() {
+  const L = layout(); const D = homeData(); const box = $("#homealt"); const openSaldo = () => { renderSaldoExtra(); $("#check-panel").hidden = true; $("#btn-check").hidden = false; $("#saldo-sheet").hidden = false; };
+  const diffTxt = D.prevSpent > 0 ? `${D.spent - D.prevSpent > 0 ? "+" : "−"}${nf0.format(Math.abs(D.spent - D.prevSpent))} € rispetto al ${perWord(D.P)} prima` : "";
+  const checkTxt = D.ok ? `✓ tornava con la banca il ${fmtD(D.lc.date)}` : "da controllare con la banca";
+  if (L === "banca") {
+    box.replaceChildren(
+      el("div", { class: "balhero" }, el("div", { class: "k", text: "Saldo disponibile" }), el("div", { class: "v", text: eur(balance()) }),
+        el("div", { class: "s", text: `→ circa ${eur0(D.f.end)} ${D.when} · ${checkTxt}` }),
+        el("div", { class: "acts" }, el("button", { type: "button", onclick: () => openTx(null, { kind: "out" }) }, "− Spesa"), el("button", { type: "button", onclick: () => openTx(null, { kind: "in" }) }, "+ Entrata"), el("button", { type: "button", onclick: openSaldo }, "Controlla"))),
+      el("div", { class: "card" },
+        el("div", { class: "hrow" }, el("h2", { text: `Uscite ${perOf(D.P)}` }), el("span", { class: "big", text: eur0(D.spent) })),
+        el("div", { class: "small muted", text: [D.t.inc > 0.5 ? `entrate ${eurS0(D.t.inc)}` : "", diffTxt, D.capT ? `tetti al ${Math.round((D.capS / D.capT) * 100)}%` : ""].filter(Boolean).join(" · ") }),
+        ...(D.rows.length ? catBars(D.rows, 8, D.spent) : [el("div", { class: "empty", text: `Nessuna uscita ${perOf(D.P)}.` })]),
+        D.rows.length > 8 ? el("button", { class: "linkbtn", type: "button", onclick: () => { location.hash = "analisi"; } }, `Tutte le ${D.rows.length} categorie ›`) : null),
+      el("div", { class: "card" }, el("div", { class: "hrow" }, el("h2", { text: "Ultimi movimenti" }), el("button", { class: "linkbtn", type: "button", onclick: () => { setPer(perMonth(curMonthKey())); goLista(null); } }, "Tutti ›")), ...D.recent.map(txRow)));
+    return;
+  }
+  if (L === "riquadri") {
+    const g = goals(); const gs = g.reduce((acc, x) => acc + Math.max(0, goalSaved(x)), 0), gt = g.reduce((acc, x) => acc + (Number(x.target) || 0), 0);
+    const capP = D.capT ? D.capS / D.capT : 0;
+    const tile = (cls, onclick, ...kids) => el("button", { class: "tile " + cls, type: "button", onclick }, ...kids);
+    box.replaceChildren(el("div", { class: "tiles" },
+      tile("w2", openSaldo, el("div", { class: "k" }, "Saldo ", el("i", { class: "cdot" + (D.ok ? " ok" : "") })), el("div", { class: "v", text: eur(balance()) }), el("div", { class: "s", text: `→ circa ${eur0(D.f.end)} ${D.when}` })),
+      tile("", () => goLista(null), el("div", { class: "k", text: `Uscite ${perOf(D.P)}` }), el("div", { class: "v neg", text: eur0(D.spent) }), el("div", { class: "s", text: D.t.inc > 0.5 ? `entrate ${eurS0(D.t.inc)}` : diffTxt || "—" })),
+      tile("", () => goBudget("tetti"), el("div", { class: "k", text: "Tetti" }), el("div", { class: "v " + (capP > 1 ? "neg" : capP >= 0.8 ? "warn" : "pos"), text: D.capT ? `${Math.round(capP * 100)}%` : "—" }),
+        el("div", { class: "bar" }, el("i", { style: `width:${Math.min(100, capP * 100).toFixed(1)}%;background:${capP > 1 ? "var(--neg)" : capP >= 0.8 ? "var(--warn)" : "var(--pos)"}` })), el("div", { class: "s", text: D.capT ? `${eur0(D.capS)} di ${eur0(D.capT)}` : "nessun tetto" })),
+      tile("", () => goBudget("ricorrenti"), el("div", { class: "k", text: payday() ? "Prima dello stipendio" : "Entro fine mese" }), el("div", { class: "v", text: String(D.f.pending.length) }), el("div", { class: "s", text: D.f.pending.length ? `ricorrenti in arrivo · ${eurS0(D.f.recSum)}` : "nessun ricorrente in arrivo" })),
+      gt ? tile("", () => goBudget("obiettivi"), el("div", { class: "k", text: "Obiettivi" }), el("div", { class: "v", text: `${Math.round((gs / gt) * 100)}%` }), el("div", { class: "s", text: `${eur0(gs)} di ${eur0(gt)}` }))
+        : tile("", () => { location.hash = "patrimonio"; }, el("div", { class: "k", text: "Patrimonio" }), el("div", { class: "v", text: eur0(nwAt(null).total) }), el("div", { class: "s", text: "conti, investimenti, debiti" })),
+      D.owed > 0.005 ? tile("", () => goBudget("rimborsi"), el("div", { class: "k", text: "Ti devono" }), el("div", { class: "v", text: eur0(D.owed) }), el("div", { class: "s", text: "da farti restituire" }))
+        : gt ? tile("", () => { location.hash = "patrimonio"; }, el("div", { class: "k", text: "Patrimonio" }), el("div", { class: "v", text: eur0(nwAt(null).total) }), el("div", { class: "s", text: "netto" }))
+        : (() => { const days = Math.max(1, daysBetween(D.P.start, todayISO() < D.P.end ? todayISO() : D.P.end) + 1); return tile("", () => { location.hash = "analisi"; }, el("div", { class: "k", text: "Al giorno" }), el("div", { class: "v", text: eur0(D.spent / days) }), el("div", { class: "s", text: `media ${perOf(D.P)}` })); })(),
+      el("div", { class: "tile w2" }, el("div", { class: "k", text: `Dove vanno i soldi ${perOf(D.P)}` }), ...(D.rows.length ? catBars(D.rows, 4, D.spent) : [el("div", { class: "s", text: "Nessuna uscita." })])),
+      el("div", { class: "tile w2" }, el("div", { class: "k", text: "Ultimi movimenti" }), ...D.recent.slice(0, 4).map(txRow))));
+    return;
+  }
+  // minimal
+  box.replaceChildren(el("div", { class: "minimal" },
+    el("div", { class: "k", style: "margin-top:4px", text: "Saldo" }), el("button", { class: "huge", type: "button", onclick: openSaldo, text: eur(balance()) }),
+    el("div", { class: "sub", text: `circa ${eur0(D.f.end)} ${D.when} · ${checkTxt}` }),
+    el("hr"),
+    el("div", { class: "k", text: `Speso ${perOf(D.P)}` }), el("div", { class: "mid", text: eur(D.spent) }),
+    el("div", { class: "sub", text: [D.t.inc > 0.5 ? `entrate ${eur0(D.t.inc)}` : "", diffTxt, D.capT ? `${Math.round((D.capS / D.capT) * 100)}% dei tetti` : ""].filter(Boolean).join(" · ") }),
+    el("hr"),
+    ...D.rows.slice(0, 7).map(([c, v]) => el("button", { class: "mrow", type: "button", onclick: () => openCatList(c) }, el("span", { class: "nm", text: catById(c).name }), el("span", { class: "lead" }), el("span", { class: "amt", text: eur0(v) }))),
+    D.rows.length ? null : el("div", { class: "sub", text: `Nessuna uscita ${perOf(D.P)}.` }),
+    el("button", { class: "linkbtn", type: "button", style: "margin-top:8px", onclick: () => goLista(null) }, "Vedi i movimenti ›")));
+}
 function renderCheckResult() {
   const v = parseAmount($("#bank-balance").value);
   const res = $("#check-result"), adj = $("#btn-adjust");
@@ -1445,7 +1612,7 @@ function renderLista() {
     const sum = round2(list.reduce((acc, t) => acc + t.a, 0));
     const head = [
       el("div", { class: "row wrap", style: "gap:8px" },
-        el("button", { class: "filterchip", type: "button", onclick: () => { S.lf = null; renderLista(); }, "aria-label": `Togli il filtro ${cat.name}` }, `${cat.emoji || ""} ${cat.name} ✕`),
+        el("button", { class: "filterchip", type: "button", onclick: () => { S.lf = null; renderLista(); }, "aria-label": `Togli il filtro ${cat.name}` }, `${ej(cat)}${cat.name} ✕`),
         f.key ? el("button", { class: "filterchip", type: "button", onclick: () => { S.lf = { c: f.c, key: null, label: cat.name }; renderLista(); }, "aria-label": `Togli il filtro ${f.label}` }, `${f.label} ✕`) : null),
       el("div", { style: "margin-top:8px", text: `${perLabel(S.per)}: ${list.length} moviment${list.length === 1 ? "o" : "i"}, totale ${eurS(sum)}. Scorri i periodi per confrontare.` }),
     ];
@@ -1608,7 +1775,7 @@ function renderTags() {
     e.inc ? el("div", { class: "small", text: `Entrate con questa etichetta: ${eur(e.inc)} (non tolte dal totale).` }) : null,
     b ? el("div", {}, el("div", { class: "bar" }, el("i", { style: `width:${Math.min(100, (e.spent / b) * 100).toFixed(1)}%;background:${e.spent > b ? "var(--neg)" : "var(--pos)"}` })),
       el("div", { class: "small " + (e.spent > b ? "neg" : "muted"), text: e.spent > b ? `Oltre il budget di ${eur0(e.spent - b)} (budget ${eur0(b)})` : `Restano ${eur0(b - e.spent)} su ${eur0(b)}` })) : null,
-    el("div", { class: "kv" }, ...cats2.flatMap(([c, v]) => [el("span", { text: `${catById(c).emoji || ""} ${catById(c).name}` }), el("b", { text: eur(v) })])));
+    el("div", { class: "kv" }, ...cats2.flatMap(([c, v]) => [el("span", { text: `${ej(catById(c))}${catById(c).name}` }), el("b", { text: eur(v) })])));
   // add movements to this tag
   const from = S.tagFrom || (e.items.length ? addDays(e.first, -3) : addDays(todayISO(), -30)), to = S.tagTo || (e.items.length ? addDays(e.last, 3) : todayISO());
   const cand = allTx().filter((t) => t.d >= from && t.d <= to && !(t.g || []).some((g) => norm(g) === e.k) && !isGiro(t)).sort(byDateDesc);
@@ -1718,7 +1885,7 @@ function renderAnno() {
     up.length || down.length ? el("div", { class: "small", style: "margin-top:6px" }, el("b", { text: `Rispetto al ${y - 1}${st.partial ? " (stesso periodo)" : ""}: ` }),
       [...up.map(([c, d]) => `${catById(c).name} +${nf0.format(d)} €`), ...down.map(([c, d]) => `${catById(c).name} −${nf0.format(-d)} €`)].join(" · ")) : null);
   const capsCard = st.caps.length && st.months.length ? el("div", { class: "card" }, el("h2", { text: "Tetti mensili" }), el("div", { class: "small muted", text: `Mesi in cui sei rimasto dentro il tetto, su ${st.months.length} mesi conclusi.` }),
-    el("div", { class: "kv" }, ...st.caps.flatMap(([c, ok, n]) => kv(`${c.emoji || ""} ${c.name} · ${nf0.format(c.cap)} €`, `${ok} su ${n}`, ok / n >= 0.75 ? "pos" : ok / n >= 0.5 ? "warn" : "neg")))) : null;
+    el("div", { class: "kv" }, ...st.caps.flatMap(([c, ok, n]) => kv(`${ej(c)}${c.name} · ${nf0.format(c.cap)} €`, `${ok} su ${n}`, ok / n >= 0.75 ? "pos" : ok / n >= 0.5 ? "warn" : "neg")))) : null;
   const ai = el("div", { class: "card" }, el("h2", { text: "Commento all'anno con l'AI" }), el("div", { class: "small muted", text: `Copio il riepilogo dell'anno e apro ${aiChoice()[1]}: incolli e ricevi un commento con 3 obiettivi per il ${y + 1}. L'AI si cambia in Analisi.` }),
     el("button", { class: "btn primary block", type: "button", onclick: () => askAi(yearPrompt(st)) }, `Chiedi a ${aiChoice()[1]}`));
   const ded = deductibles(y); const nido = round2(perTx(perYear(y)).filter((x) => x.c === "nido" && x.a > 0).reduce((acc, x) => acc + x.a, 0));
@@ -1850,7 +2017,7 @@ async function addTx(rec) {
   const k = monthKeyOf(rec.d);
   await writeMonth(k, [...cloneTx(k), rec]);
   const c = catById(rec.c);
-  toast(`${c.emoji || ""} ${rec.n || c.name} ${eurS(rec.a)}${capNote(rec)}`, [
+  toast(`${ej(c)}${rec.n || c.name} ${eurS(rec.a)}${capNote(rec)}`, [
     { label: "Modifica", run: () => { const cur = (S.months.get(monthKeyOf(rec.d)) || []).find((t) => t.i === rec.i); if (cur) openTx(cur); } },
     { label: "Annulla", run: () => deleteTx(rec, true) },
   ]);
@@ -1970,7 +2137,7 @@ function validateData(d) {
   const cfg = {
     version: 1, startBalance: round2(Number(d.startBalance) || 0), startDate: d.startDate || null,
     categories: d.categories.map((c) => ({ id: String(c.id), name: String(c.name || c.id), emoji: String(c.emoji || "•"), hue: Number(c.hue) || 0, kind: ["in", "out", "any", "giro"].includes(c.kind) ? c.kind : "out", cap: Number(c.cap) > 0 ? Number(c.cap) : null, archived: !!c.archived })),
-    goals: Array.isArray(d.goals) ? d.goals : [], assets: Array.isArray(d.assets) ? d.assets : [], aliases: d.aliases && typeof d.aliases === "object" ? d.aliases : {}, tagMeta: d.tagMeta && typeof d.tagMeta === "object" ? d.tagMeta : {}, theme: typeof d.theme === "string" ? d.theme : null, mode: typeof d.mode === "string" ? d.mode : null, ai: typeof d.ai === "string" ? d.ai : null, payday: Number(d.payday) >= 1 && Number(d.payday) <= 31 ? Number(d.payday) : null, payStart: !!d.payStart,
+    goals: Array.isArray(d.goals) ? d.goals : [], assets: Array.isArray(d.assets) ? d.assets : [], aliases: d.aliases && typeof d.aliases === "object" ? d.aliases : {}, tagMeta: d.tagMeta && typeof d.tagMeta === "object" ? d.tagMeta : {}, theme: typeof d.theme === "string" ? d.theme : null, mode: typeof d.mode === "string" ? d.mode : null, layout: typeof d.layout === "string" ? d.layout : null, icons: typeof d.icons === "string" ? d.icons : null, ai: typeof d.ai === "string" ? d.ai : null, payday: Number(d.payday) >= 1 && Number(d.payday) <= 31 ? Number(d.payday) : null, payStart: !!d.payStart,
     lastCheck: d.lastCheck && d.lastCheck.date ? d.lastCheck : null,
     notes: typeof d.notes === "string" ? d.notes : "",
     lastBackup: d.lastBackup || null, importedAt: new Date().toISOString(),
@@ -2001,7 +2168,7 @@ async function importFromFile(file, statusEl) {
 }
 function exportData() {
   const months = {}; for (const k of [...S.months.keys()].sort()) months[k] = S.months.get(k);
-  return { app: "le-mie-spese", format: 1, exportedAt: new Date().toISOString(), startBalance: S.cfg.startBalance, startDate: S.cfg.startDate, categories: S.cfg.categories, lastCheck: S.cfg.lastCheck || null, notes: S.cfg.notes || "", goals: S.cfg.goals || [], assets: S.cfg.assets || [], aliases: S.cfg.aliases || {}, tagMeta: S.cfg.tagMeta || {}, theme: S.cfg.theme || null, mode: S.cfg.mode || null, ai: S.cfg.ai || null, payday: S.cfg.payday || null, payStart: !!S.cfg.payStart, months };
+  return { app: "le-mie-spese", format: 1, exportedAt: new Date().toISOString(), startBalance: S.cfg.startBalance, startDate: S.cfg.startDate, categories: S.cfg.categories, lastCheck: S.cfg.lastCheck || null, notes: S.cfg.notes || "", goals: S.cfg.goals || [], assets: S.cfg.assets || [], aliases: S.cfg.aliases || {}, tagMeta: S.cfg.tagMeta || {}, theme: S.cfg.theme || null, mode: S.cfg.mode || null, layout: S.cfg.layout || null, icons: S.cfg.icons || null, ai: S.cfg.ai || null, payday: S.cfg.payday || null, payStart: !!S.cfg.payStart, months };
 }
 async function backup() {
   if (!S.cfg) return;
@@ -3124,6 +3291,7 @@ function setupLock() {
   $("#lock-pin-form").addEventListener("submit", pinUnlock);
   $("#lock-cancel").addEventListener("click", () => { LK.after = null; LK.locked = false; $("#lock").hidden = true; });
   $("#btn-pay-save").addEventListener("click", savePayday);
+  for (const b of $$("#icons-pick button")) b.addEventListener("click", async () => { try { await writeCfg({ ...S.cfg, icons: b.dataset.icons }); } catch (_) {} });
   for (const b of $$("#mode-pick button")) b.addEventListener("click", async () => { try { await writeCfg({ ...S.cfg, mode: b.dataset.mode }); applyLook(); } catch (_) {} });
   if (darkMQ) { const f = () => applyLook(); if (darkMQ.addEventListener) darkMQ.addEventListener("change", f); else if (darkMQ.addListener) darkMQ.addListener(f); }
   $("#pay-default").addEventListener("change", async (e) => { try { await writeCfg({ ...S.cfg, payStart: e.target.checked }); } catch (_) {} });
@@ -3173,6 +3341,13 @@ function renderLookCard() {
   $("#theme-pick").replaceChildren(...THEMES.map(([id, name, a, b, acc, bg]) => el("button", { type: "button", "aria-pressed": String(L.theme === id), onclick: async () => { try { await writeCfg({ ...S.cfg, theme: id }); applyLook(); } catch (_) {} } },
     el("span", { class: "sw", style: `background:linear-gradient(155deg, ${a}, ${b})` }, el("i", { style: `background:${acc};box-shadow:0 0 0 2px ${bg}` }), el("i", { style: `background:${bg}` })), name)));
   for (const b of $$("#mode-pick button")) b.setAttribute("aria-pressed", String(b.dataset.mode === L.mode));
+  for (const b of $$("#icons-pick button")) b.setAttribute("aria-pressed", String(b.dataset.icons === iconStyle()));
+  const LAYS = [["anello", "Anello", ["", "a", "", ""]], ["banca", "Banca", ["a", "", "", ""]], ["riquadri", "Riquadri", ["a", "a", "", ""]], ["minimal", "Minimal", ["", "", "", ""]]];
+  $("#layout-pick").replaceChildren(...LAYS.map(([id, name, bars]) => el("button", { type: "button", "aria-pressed": String(layout() === id), onclick: async () => { try { await writeCfg({ ...S.cfg, layout: id }); } catch (_) {} } },
+    el("span", { class: "sw" }, ...(id === "riquadri" ? [el("span", { style: "display:grid;grid-template-columns:1fr 1fr;gap:3px" }, el("b", { class: "a", style: "height:12px" }), el("b", { style: "height:12px" }), el("b", { style: "height:12px" }), el("b", { class: "a", style: "height:12px" }))]
+      : id === "anello" ? [el("span", { style: "width:26px;height:26px;border-radius:50%;border:4px solid var(--accent);align-self:center" })]
+      : id === "minimal" ? [el("b", { class: "a", style: "height:9px;width:70%" }), el("b", { style: "width:40%" }), el("b", { style: "width:85%" })]
+      : bars.map((b2) => el("b", { class: b2 })))), name)));
 }
 
 /* ---------- boot ---------- */
