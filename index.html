@@ -819,7 +819,7 @@ details.ded .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; font
         <div class="row wrap"><button id="btn-restore-yes" class="btn danger">Sostituisci tutti i dati</button><button id="btn-restore-no" class="btn">Annulla</button></div>
       </div>
       <div class="small muted">Il backup è un file JSON con tutto: movimenti, categorie, obiettivi, patrimonio e note. Il ripristino sostituisce tutti i dati.</div>
-      <div class="small muted">Prisma · versione 4.8</div>
+      <div class="small muted">Prisma · versione 4.9</div>
     </div>
   </section>
 </main>
@@ -2184,7 +2184,7 @@ function openTx(t, preset) {
   $("#tx-note").value = p.n || "";
   S.txTags = [...(p.g || [])]; $("#tx-tag-new").value = ""; renderTxTags();
   $("#tx-person").value = (t && t.p) || ""; $("#people-list").replaceChildren(...peopleNames().map((n) => el("option", { value: n })));
-  $("#tx-person-done").hidden = !(t && t.p && t.ok); if (t && t.p && t.ok) $("#tx-person-done").textContent = `✓ ${t.p} te li ha restituiti il ${fmtD(t.ok, true)}.`;
+  $("#tx-person-done").hidden = !(t && t.p && t.ok); if (t && t.p && t.ok) $("#tx-person-done").textContent = `✓ ${t.p} te li ha restituiti${t.cash ? " in contanti" : ""} il ${fmtD(t.ok, true)}.`;
   $("#tx-delete").hidden = !t;
   setTxKind(kind);
   $("#tx-sheet").hidden = false;
@@ -2202,7 +2202,7 @@ async function saveTx(e) {
   if (S.tx && S.tx.k && rec.n && (rec.n !== S.tx.n || rec.c !== S.tx.c)) saveLearned([[S.tx.k, rec.n, rec.c, rec.a]]);
   addTypedTags(); if (S.txTags.length) rec.g = S.txTags.slice(); else delete rec.g;
   const who = $("#tx-person").value.trim();
-  if (who && !$("#tx-person-box").hidden) { rec.p = who; if (S.tx && S.tx.ok && norm(S.tx.p) === norm(who)) rec.ok = S.tx.ok; }
+  if (who && !$("#tx-person-box").hidden) { rec.p = who; if (S.tx && S.tx.ok && norm(S.tx.p) === norm(who)) { rec.ok = S.tx.ok; if (S.tx.cash) rec.cash = 1; } }
   const old = S.tx; closeTx();
   try {
     if (old) {
@@ -2338,7 +2338,7 @@ function validateData(d) {
   const months = {}; let n = 0;
   for (const [k, arr] of Object.entries(d.months)) {
     if (!/^\d{4}-\d{2}$/.test(k) || !Array.isArray(arr)) throw new Error(`Mese non valido nel file: ${k}`);
-    const clean = arr.filter((t) => t && typeof t.a === "number" && /^\d{4}-\d{2}-\d{2}$/.test(t.d || "")).map((t) => ({ i: String(t.i || "n" + uid6()), d: t.d, a: round2(t.a), c: String(t.c || "altro"), n: String(t.n || ""), ...(t.k ? { k: String(t.k) } : {}), ...(t.p ? { p: String(t.p) } : {}), ...(t.ok ? { ok: String(t.ok) } : {}), ...(Array.isArray(t.g) && t.g.length ? { g: t.g.map(String) } : {}) }));
+    const clean = arr.filter((t) => t && typeof t.a === "number" && /^\d{4}-\d{2}-\d{2}$/.test(t.d || "")).map((t) => ({ i: String(t.i || "n" + uid6()), d: t.d, a: round2(t.a), c: String(t.c || "altro"), n: String(t.n || ""), ...(t.k ? { k: String(t.k) } : {}), ...(t.p ? { p: String(t.p) } : {}), ...(t.ok ? { ok: String(t.ok) } : {}), ...(t.ok && t.cash ? { cash: 1 } : {}), ...(Array.isArray(t.g) && t.g.length ? { g: t.g.map(String) } : {}) }));
     if (clean.length) { months[k] = clean; n += clean.length; }
   }
   const cfg = {
@@ -2563,19 +2563,27 @@ function owedGroups() {
   return [...m.values()].sort((a, b) => b.total - a.total);
 }
 function peopleNames() { const m = new Map(); for (const t of allTx()) if (t.p) m.set(norm(t.p), t.p); return [...m.values()]; }
-async function closeOwed(items, name, addIncome) {
+async function closeOwed(items, name, addIncome, dropped) {
   const t0 = todayISO(); const ids = new Set(items.map((t) => t.i));
   try {
-    for (const mk of new Set(items.map((t) => monthKeyOf(t.d)))) await writeMonth(mk, cloneTx(mk).map((x) => (ids.has(x.i) ? { ...x, ok: t0 } : x)));
+    for (const mk of new Set(items.map((t) => monthKeyOf(t.d)))) await writeMonth(mk, cloneTx(mk).map((x) => { if (!ids.has(x.i)) return x; const y = { ...x, ok: t0 }; if (addIncome || dropped) delete y.cash; else y.cash = 1; return y; }));
     if (addIncome) { // the refund goes back into the same categories, so your spending there goes down
       const byC = new Map(); for (const t of items) byC.set(t.c, round2((byC.get(t.c) || 0) - t.a));
       const mk = monthKeyOf(t0); await writeMonth(mk, [...cloneTx(mk), ...[...byC].map(([c, v]) => ({ i: "n" + uid6(), d: t0, a: v, c, n: `Rimborso ${name}` }))]);
     }
-    toast(addIncome ? `Rimborso di ${name} segnato come entrata.` : `Chiuso: ${name} non ti deve più questi soldi.`);
+    toast(dropped ? `Chiuso: ${name} non ti deve più questi soldi.` : addIncome ? `Rimborso di ${name} segnato come entrata sul conto.` : `Segnato: ${name} te li ha dati in contanti, il conto non cambia.`);
   } catch (_) {}
 }
 function armed(btn, label, run) { // two taps to confirm
   return () => { if (btn().dataset.armed === "1") { btn().dataset.armed = ""; run(); return; } btn().dataset.armed = "1"; btn().textContent = "Tocca di nuovo per confermare"; setTimeout(() => { const b = btn(); if (b) { b.dataset.armed = ""; b.textContent = label; } }, 4000); };
+}
+function howRepaid(items, name, total) { // ask how the money came back: on the account (adds the income) or in cash (the account does not change)
+  const box = el("div", { class: "card", style: "display:flex;flex-direction:column;gap:8px" },
+    el("div", { class: "small muted", text: `${name} ti ha ridato ${eur(total)}. Come?` }),
+    el("button", { class: "btn primary block", type: "button", onclick: () => closeOwed(items, name, true) }, "Sul conto: aggiungi l'entrata"),
+    el("button", { class: "btn block", type: "button", onclick: () => closeOwed(items, name, false) }, "In contanti: non toccare il conto"),
+    el("button", { class: "linkbtn", type: "button", onclick: () => box.remove() }, "Annulla"));
+  return box;
 }
 function renderRefunds() {
   const gs = owedGroups(); const tot = round2(gs.reduce((acc, g) => acc + g.total, 0));
@@ -2585,16 +2593,16 @@ function renderRefunds() {
       el("div", { class: "row between" }, el("h2", { text: g.name }), el("b", { class: "num", style: "font-size:1.2rem", text: eur(g.total) })),
       ...g.items.map((t) => { const c = catById(t.c); return el("div", { class: "tx" }, icon(c),
         el("button", { type: "button", style: "min-width:0;border:0;background:none;text-align:left;color:inherit;padding:0", onclick: () => openTx(t) }, el("div", { class: "t1", text: t.n || c.name }), el("div", { class: "t2", text: `${fmtD(t.d, true)} · ${c.name}` })),
-        el("span", { class: "row", style: "gap:6px" }, el("span", { class: "a neg", text: eurS(t.a) }), el("button", { class: "btn", type: "button", style: "padding:6px 9px", "aria-label": "Già restituito", onclick: () => closeOwed([t], g.name, false) }, "✓"))); }),
-      el("button", { class: "btn primary block", id: id1, type: "button", onclick: armed(() => $("#" + id1), `Mi ha ridato ${eur(g.total)}: aggiungi l'entrata`, () => closeOwed(g.items, g.name, true)) }, `Mi ha ridato ${eur(g.total)}: aggiungi l'entrata`),
-      el("button", { class: "btn block", id: id2, type: "button", onclick: armed(() => $("#" + id2), "Già segnato o in contanti: chiudi", () => closeOwed(g.items, g.name, false)) }, "Già segnato o in contanti: chiudi"));
+        el("span", { class: "row", style: "gap:6px" }, el("span", { class: "a neg", text: eurS(t.a) }), el("button", { class: "btn", type: "button", style: "padding:6px 9px", "aria-label": "Me li ha restituiti", onclick: (e) => { const card = e.target.closest(".card"); card.querySelector(".howbox")?.remove(); const b = howRepaid([t], g.name, -t.a); b.classList.add("howbox"); card.appendChild(b); } }, "✓"))); }),
+      el("button", { class: "btn primary block", id: id1, type: "button", onclick: (e) => { const card = e.target.closest(".card"); card.querySelector(".howbox")?.remove(); const b = howRepaid(g.items, g.name, g.total); b.classList.add("howbox"); card.appendChild(b); } }, `Mi ha ridato tutto (${eur(g.total)})`),
+      el("button", { class: "linkbtn", id: id2, type: "button", style: "align-self:center", onclick: armed(() => $("#" + id2), "Non me li ridà più: chiudi senza entrata", () => closeOwed(g.items, g.name, false, true)) }, "Non me li ridà più: chiudi senza entrata"));
   });
   const closed = allTx().filter((t) => t.p && t.ok).sort((a, b) => (a.ok < b.ok ? 1 : -1)).slice(0, 8);
   $("#b-rimborsi").replaceChildren(
     el("div", { class: "card" }, el("div", { class: "eyebrow", text: "Ti devono restituire" }), el("div", { class: "pace-head" }, el("div", { class: "big", text: eur0(tot) }), el("span", { class: "small muted", text: gs.length ? `da ${gs.length} person${gs.length === 1 ? "a" : "e"}` : "" })),
-      el("div", { class: "small muted", text: "Quando paghi qualcosa per un altro, apri la spesa e scrivi il nome in «Te li deve restituire qualcuno?». Quando ti ridà i soldi, chiudi qui: l'entrata va nella stessa categoria, così le tue spese non risultano gonfiate." })),
+      el("div", { class: "small muted", text: "Quando paghi qualcosa per un altro, apri la spesa e scrivi il nome in «Te li deve restituire qualcuno?». Quando ti ridà i soldi, segnalo qui e scegli come: se arrivano sul conto aggiungo l'entrata nella stessa categoria; se te li dà in contanti il conto non cambia." })),
     ...(cards.length ? cards : [el("div", { class: "card" }, el("div", { class: "empty", text: "Nessuno ti deve soldi." }))]),
-    closed.length ? el("div", { class: "card" }, el("h2", { text: "Restituiti di recente" }), ...closed.map((t) => el("div", { class: "small", text: `${t.p} · ${t.n || catById(t.c).name} ${eur(Math.abs(t.a))} · chiuso il ${fmtD(t.ok, true)}` }))) : el("span", { hidden: true }));
+    closed.length ? el("div", { class: "card" }, el("h2", { text: "Restituiti di recente" }), ...closed.map((t) => el("div", { class: "small", text: `${t.p} · ${t.n || catById(t.c).name} ${eur(Math.abs(t.a))} · ${t.cash ? "in contanti" : "chiuso"} il ${fmtD(t.ok, true)}` }))) : el("span", { hidden: true }));
 }
 function renderSaldoExtra() {
   const f = forecast(); const owed = round2(owedGroups().reduce((acc, g) => acc + g.total, 0));
